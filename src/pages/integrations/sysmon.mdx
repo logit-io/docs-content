@@ -2,10 +2,10 @@
 title: Sysmon
 metaTitle: Learn How to Integrate and Configure Winlogbeat to Send Sysmon Logs
 pageTitle: Windows Sysmon
-subTitle: A log shipper designed for files
+subTitle: Ship Windows Sysmon event logs to Logstash with Winlogbeat
 logo: windows
 color: "#00aae5"
-description: Learn how to use Winlogbeat to send Sysmon event logs to your ELK stacks. Configure Winlogbeat to send Sysmon logs to Logstash or Elasticsearch. 
+description: Configure Winlogbeat to send Windows Sysmon event logs to your Logit.io stack via Logstash.
 stackTypes: logs
 sslPortType: beats-ssl
 tags: Logs, System Monitor, Sysmon, Microsoft Sysinternals, Windows Event Logging, Security Monitoring, Windows Event Log, Windows Security, Winlogbeat
@@ -17,7 +17,7 @@ Follow the steps below to send your observability data to Logit.io
 <Steps>
   ## Logs
 
-  Configure Winlogbeat to ship Sysmon event logs to Logstash and Elasticsearch.
+  Configure Winlogbeat to ship Sysmon event logs to your stack's Logstash Beats endpoint.
   
   ### Install Integration
   <InstallIntegration/>
@@ -45,13 +45,17 @@ Follow the steps below to send your observability data to Logit.io
 
   <InstallWindowsBeat
       beatname = "winlogbeat"
-      version = "8.12.2"
+      version = "8.15.2"
   />
 
   ### Update your configuration file
 
   <WinlogBeatConfigFile />
-              
+
+  In `winlogbeat.yml`, keep `Microsoft-Windows-Sysmon/Operational` enabled under `winlogbeat.event_logs`. Use `output.logstash` with TLS enabled and your stack's Beats host and SSL port.
+
+  Hosted Logstash selects the `winlogbeat-routing` ingest pipeline when `[@metadata][pipeline]` contains `winlogbeat-` or `agent.type` is `winlogbeat`. Keep these fields intact if your events pass through an intermediate service. The ingest pipeline uses `winlog.channel` to select Sysmon processing.
+
   ### Validate Configuration
 
   <ValidateWinlogBeat beatname="winlogbeat" />
@@ -85,17 +89,17 @@ Follow the steps below to send your observability data to Logit.io
 
 Windows Sysmon (System Monitor) is a powerful logging tool designed to monitor and log system 
 activity to the Windows event log. An extension of the Windows Event Logging system, Sysmon provides 
-detailed information about process creations, network connections, and changes to file creation time, 
+detailed information about process creations, network connections and changes to file creation time,
 helping administrators and security professionals increase the forensic capabilities of their systems.
 
 Sysmon logs are invaluable for security monitoring and incident response because they provide insights 
 that are not available through other logging mechanisms. The logs help to identify malicious or anomalous 
-activity that can indicate a breach or other security incidents. Sysmon's configuration can be customized 
-extensively to capture only the events that are pertinent to your security needs, minimizing noise and 
+activity that can indicate a breach or other security incidents. Sysmon's configuration can be customised
+extensively to capture only the events that are pertinent to your security needs, minimising noise and
 enhancing the relevance of the logged data.
 
 Our platform leverages Sysmon logs to provide a comprehensive security analysis and threat detection suite. 
-It offers centralized log management capabilities designed for easy integration, thorough analysis, and 
+It offers centralised log management capabilities designed for easy integration, thorough analysis and
 effective troubleshooting within your IT environment. With our tool, you can efficiently sift through vast 
 amounts of Sysmon data to detect suspicious activity and maintain system integrity.
 

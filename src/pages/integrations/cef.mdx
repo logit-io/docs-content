@@ -1,0 +1,94 @@
+---
+title: Common Event Format (CEF)
+metaTitle: Configure Filebeat to Ship CEF Logs to Logit.io
+subTitle: Ship Common Event Format (CEF) logs to Logstash with Filebeat
+logo: filebeat
+color: "#00bfb3"
+description: Configure Filebeat to send Common Event Format (CEF) logs to your Logit.io stack via Logstash.
+stackTypes: logs
+sslPortType: beats-ssl
+tags: Beats, Logs, Filebeat, CEF, Common Event Format, Syslog, Security Logs
+---
+
+Follow the steps below to send your observability data to Logit.io.
+
+<Steps>
+  ## Logs
+
+  Configure Filebeat to send Common Event Format (CEF) logs to your Logit.io stack via Logstash.
+
+  ### Install Integration
+  <InstallIntegration/>
+
+  ### Install Filebeat
+
+  <InstallFilebeat />
+
+  ### Enable the CEF Module
+
+  Enable the `cef` Filebeat module for your installation.
+
+  <Tabs items={["Windows", "Linux", "macOS", "DEB", "RPM"]}>
+    <Tab>
+      ```ps1 copy
+      .\filebeat.exe modules enable cef
+      ```
+    </Tab>
+    <Tab>
+      ```bash copy
+      sudo ./filebeat modules enable cef
+      ```
+    </Tab>
+    <Tab>
+      ```bash copy
+      ./filebeat modules enable cef
+      ```
+    </Tab>
+    <Tab>
+      ```bash copy
+      sudo filebeat modules enable cef
+      ```
+    </Tab>
+    <Tab>
+      ```bash copy
+      sudo filebeat modules enable cef
+      ```
+    </Tab>
+  </Tabs>
+
+  In `modules.d/cef.yml`, enable the `log` fileset.
+
+  ```yml copy
+  - module: cef
+    log:
+      enabled: true
+      var.syslog_host: 0.0.0.0
+      var.syslog_port: 9003
+  ```
+
+  Set `var.syslog_host` to the interface Filebeat should listen on and set `var.syslog_port` to the listening port. Configure your log source to send CEF-formatted syslog over UDP to that Filebeat listener. [Elastic's CEF module configuration](https://www.elastic.co/guide/en/beats/filebeat/8.15/filebeat-module-cef.html).
+
+  ### Update Your Configuration File
+
+  <UpdateFilebeatConfigFile />
+
+  Use `output.logstash` with TLS enabled and your stack's Beats host and SSL port. Keep the module's `[@metadata][pipeline]` on events sent to hosted Logstash. The route looks for `cef-log` in that value and selects the `cef-log` ingest pipeline in OpenSearch.
+
+  Logit.io installs this route and ingest pipeline on your stack, so `filebeat setup --pipelines` is unnecessary.
+
+  ### Validate configuration
+
+  <ValidateBeat beatname="filebeat" />
+
+  ### Start Filebeat
+
+  <StartFilebeat />
+
+  ### Launch OpenSearch Dashboards to View Your Data
+
+  <LaunchVisualizer type="logs" />
+
+  ### How to diagnose no data in Stack
+
+  <DiagnoseNoData />
+</Steps>

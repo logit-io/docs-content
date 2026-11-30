@@ -1,267 +1,88 @@
 ---
-title: Cisco ASA Router
-metaTitle: Integrate and Configure Filebeat to Cisco ASA Router Logs
-subTitle: Configure Filebeat to ship Cisco logs to Logstash and Elasticsearch
+title: Cisco ASA Firewall
+metaTitle: Configure Filebeat to Ship Cisco ASA Logs to Logit.io
+subTitle: Ship Cisco ASA firewall logs to Logstash with Filebeat
 logo: cisco
 color: "#c5112e"
-description: Use our example to configure Filebeat to ship Cisco logs to Logstash and Elasticsearch. Send Cisco logs to your Logit.io stacks.
+description: Configure Filebeat to send Cisco ASA firewall logs to your Logit.io stack via Logstash.
 stackTypes: logs
 sslPortType: beats-ssl
-tags: Beats, Logs, Filebeat, Cisco, ASA, Firewall, Security Logs, Cisco Asa
+tags: Beats, Logs, Filebeat, Cisco, ASA, Firewall, Security Logs
 dashboardIds: cisco
 ---
 
-Follow the steps below to send your observability data to Logit.io
+Follow the steps below to send your observability data to Logit.io.
 
 <Steps>
   ## Logs
 
-  Configure Filebeat to ship Cisco logs to Logstash and Elasticsearch.
-  
+  Configure Filebeat to send Cisco ASA firewall logs to your Logit.io stack via Logstash.
+
   ### Install Integration
   <InstallIntegration/>
-  ### Configure Cisco Router
-  Enable your Cisco ASA router to send logs to a remote server over TCP. 
-  As this isn't enabled by default you will need to enable it, you can follow the instructions here to do so.
-
-  [Cisco Logs Instructions](https://community.cisco.com/t5/networking-documents/how-to-configure-logging-in-cisco-ios/ta-p/3132434)
 
   ### Install Filebeat
 
   <InstallFilebeat />
 
-  ### Update your configuration file
+  ### Enable the Cisco ASA Module
+
+  Enable the `cisco` Filebeat module for your installation.
 
   <Tabs items={["Windows", "Linux", "macOS", "DEB", "RPM"]}>
     <Tab>
-      The configuration file below is pre-configured to send data to your Logit.io Stack via Logstash.
-
-      __Note__: Please make sure the ___'paths'___ field in the Filebeat inputs section and the ___'hosts'___ field in the Logstash outputs section are correctly populated.
-      If you are logged into your Logit.io account the ___'hosts'___ field should have been pre-populated with the correct values. 
-      The ___'paths'___ field will need to be set to the location of the logs you want to send to your Stack e.g. ```- /Windows/DtcInstall.log``` is a log file called DtcInstall.log located in C:/Windows.
-      
-      Copy the configuration file below (making the above changes as necessary) and overwrite the contents of __filebeat.yml__ (this file can be found in the location where you installed Filebeat in the previous step. If it is missing create a new file with that name and populate it with the configuration details below).
-
-      ```yml copy showLineNumbers /@logstash.host/ /@logstash.sslPort/
-      ###################### Logit.io Filebeat Configuration ########################
-      # ============================== Filebeat inputs ==============================
-      filebeat.inputs:
-
-      # Each - is an input. Most options can be set at the input level, so
-      # you can use different inputs for various configurations.
-      # Below are the input specific configurations.
-
-      - type: tcp
-        enabled: true
-        host: "0.0.0.0:514"
-        fields: 
-          type: cisco-asa
-      
-      fields_under_root: true
-      encoding: utf-8
-      ignore_older: 3h
-      
-      # ============================== Filebeat modules ==============================
-      filebeat.config.modules:
-        path: ${path.config}/modules.d/*.yml
-        reload.enabled: false
-        #reload.period: 10s
-
-      # ================================== Outputs ===================================
-      # ------------------------------ Logstash Output -------------------------------
-      output.logstash:
-        hosts: ["@logstash.host:@logstash.sslPort"]
-        loadbalance: true
-        ssl.enabled: true
-
-      # ================================= Processors =================================
-      processors:
-        - add_host_metadata:
-            when.not.contains.tags: forwarded
-        - add_cloud_metadata: ~
-        - add_docker_metadata: ~
-        - add_kubernetes_metadata: ~
+      ```ps1 copy
+      .\filebeat.exe modules enable cisco
       ```
     </Tab>
     <Tab>
-      The configuration file below is pre-configured to send data to your Logit.io Stack via Logstash.
-
-      __Note__: Please make sure the ___'paths'___ field in the Filebeat inputs section and the ___'hosts'___ field in the Logstash outputs section are correctly populated.
-      If you are logged into your Logit.io account the ___'hosts'___ field should have been pre-populated with the correct values. 
-      The ___'paths'___ field will need to be set to the location of the logs you want to send to your Stack.
-      
-      Copy the configuration file below (making the above changes as necessary) and overwrite the contents of __filebeat.yml__ (this file can be found in the location where you installed Filebeat in the previous step).
-
-      ```yml copy filename="filebeat.yml" showLineNumbers /@logstash.host/ /@logstash.sslPort/
-      ###################### Logit.io Filebeat Configuration ########################
-      # ============================== Filebeat inputs ==============================
-      filebeat.inputs:
-        - type: filestream
-          enabled: true
-          id: my_unique_id
-          paths:
-          # REQUIRED CHANGE TO YOUR LOGS PATH
-            - /var/log/*.log
-          fields:
-            type: logfile
-      # ============================== Filebeat modules ==============================
-      filebeat.config.modules:
-        path: ${path.config}/modules.d/*.yml
-        reload.enabled: false
-        #reload.period: 10s
-
-      # ================================== Outputs ===================================
-      # ------------------------------ Logstash Output -------------------------------
-      output.logstash:
-        hosts: ["@logstash.host:@logstash.sslPort"]
-        loadbalance: true
-        ssl.enabled: true
-
-      # ================================= Processors =================================
-      processors:
-        - add_host_metadata:
-            when.not.contains.tags: forwarded
-        - add_cloud_metadata: ~
-        - add_docker_metadata: ~
-        - add_kubernetes_metadata: ~
+      ```bash copy
+      sudo ./filebeat modules enable cisco
       ```
     </Tab>
     <Tab>
-      The configuration file below is pre-configured to send data to your Logit.io Stack via Logstash.
-
-      __Note__: Please make sure the ___'paths'___ field in the Filebeat inputs section and the ___'hosts'___ field in the Logstash outputs section are correctly populated.
-      If you are logged into your Logit.io account the ___'hosts'___ field should have been pre-populated with the correct values. 
-      The ___'paths'___ field will need to be set to the location of the logs you want to send to your Stack.
-      
-      Copy the configuration file below (making the above changes as necessary) and overwrite the contents of __filebeat.yml__ (this file can be found in the location where you installed Filebeat in the previous step).
-
-      ```yml copy filename="filebeat.yml" showLineNumbers /@logstash.host/ /@logstash.sslPort/
-      ###################### Logit.io Filebeat Configuration ########################
-      # ============================== Filebeat inputs ==============================
-      filebeat.inputs:
-        - type: filestream
-          enabled: true
-          id: my_unique_id
-          paths:
-          # REQUIRED CHANGE TO YOUR LOGS PATH
-            - /var/log/*.log
-          fields:
-              type: logfile
-      # ============================== Filebeat modules ==============================
-      filebeat.config.modules:
-          path: ${path.config}/modules.d/*.yml
-          reload.enabled: false
-          #reload.period: 10s
-
-      # ================================== Outputs ===================================
-      # ------------------------------ Logstash Output -------------------------------
-      output.logstash:
-        hosts: ["@logstash.host:@logstash.sslPort"]
-        loadbalance: true
-        ssl.enabled: true
-
-      # ================================= Processors =================================
-      processors:
-        - add_host_metadata:
-            when.not.contains.tags: forwarded
-        - add_cloud_metadata: ~
-        - add_docker_metadata: ~
-        - add_kubernetes_metadata: ~
+      ```bash copy
+      ./filebeat modules enable cisco
       ```
     </Tab>
     <Tab>
-      The configuration file below is pre-configured to send data to your Logit.io Stack via Logstash.
-
-      __Note__: Please make sure the ___'paths'___ field in the Filebeat inputs section and the ___'hosts'___ field in the Logstash outputs section are correctly populated.
-      If you are logged into your Logit.io account the ___'hosts'___ field should have been pre-populated with the correct values. 
-      The ___'paths'___ field will need to be set to the location of the logs you want to send to your Stack.
-      
-      Copy the configuration file below (making the above changes as necessary) and overwrite the contents of __filebeat.yml__ (this file can be found in the location where you installed Filebeat in the previous step).
-
-      ```yml copy filename="filebeat.yml" showLineNumbers /@logstash.host/ /@logstash.sslPort/
-      ###################### Logit.io Filebeat Configuration ########################
-      # ============================== Filebeat inputs ==============================
-      filebeat.inputs:
-        - type: filestream
-          enabled: true
-          id: my_unique_id
-          paths:
-          # REQUIRED CHANGE TO YOUR LOGS PATH
-            - /var/log/*.log
-          fields:
-            type: logfile
-      # ============================== Filebeat modules ==============================
-      filebeat.config.modules:
-        path: ${path.config}/modules.d/*.yml
-        reload.enabled: false
-        #reload.period: 10s
-
-      # ================================== Outputs ===================================
-      # ------------------------------ Logstash Output -------------------------------
-      output.logstash:
-        hosts: ["@logstash.host:@logstash.sslPort"]
-        loadbalance: true
-        ssl.enabled: true
-
-      # ================================= Processors =================================
-      processors:
-        - add_host_metadata:
-            when.not.contains.tags: forwarded
-        - add_cloud_metadata: ~
-        - add_docker_metadata: ~
-        - add_kubernetes_metadata: ~
+      ```bash copy
+      sudo filebeat modules enable cisco
       ```
     </Tab>
     <Tab>
-      The configuration file below is pre-configured to send data to your Logit.io Stack via Logstash.
-
-      __Note__: Please make sure the ___'paths'___ field in the Filebeat inputs section and the ___'hosts'___ field in the Logstash outputs section are correctly populated.
-      If you are logged into your Logit.io account the ___'hosts'___ field should have been pre-populated with the correct values. 
-      The ___'paths'___ field will need to be set to the location of the logs you want to send to your Stack.
-      
-      Copy the configuration file below (making the above changes as necessary) and overwrite the contents of __filebeat.yml__ (this file can be found in the location where you installed Filebeat in the previous step).
-
-      ```yml copy filename="filebeat.yml" showLineNumbers /@logstash.host/ /@logstash.sslPort/
-      ###################### Logit.io Filebeat Configuration ########################
-      # ============================== Filebeat inputs ==============================
-      filebeat.inputs:
-      - type: filestream
-        enabled: true
-        id: my_unique_id
-        paths:
-        # REQUIRED CHANGE TO YOUR LOGS PATH
-          - /var/log/*.log
-        fields:
-          type: logfile
-      # ============================== Filebeat modules ==============================
-      filebeat.config.modules:
-        path: ${path.config}/modules.d/*.yml
-        reload.enabled: false
-        #reload.period: 10s
-
-      # ================================== Outputs ===================================
-      # ------------------------------ Logstash Output -------------------------------
-      output.logstash:
-        hosts: ["@logstash.host:@logstash.sslPort"]
-        loadbalance: true
-        ssl.enabled: true
-
-      # ================================= Processors =================================
-      processors:
-        - add_host_metadata:
-            when.not.contains.tags: forwarded
-        - add_cloud_metadata: ~
-        - add_docker_metadata: ~
-        - add_kubernetes_metadata: ~
+      ```bash copy
+      sudo filebeat modules enable cisco
       ```
     </Tab>
   </Tabs>
+
+  In `modules.d/cisco.yml`, enable the `asa` fileset.
+
+  ```yml copy
+  - module: cisco
+    asa:
+      enabled: true
+      var.input: tcp
+      var.syslog_host: 0.0.0.0
+      var.syslog_port: 9001
+  ```
+
+  Set `var.syslog_host` to the interface Filebeat should listen on and set `var.syslog_port` to the listening port. Configure the ASA to send syslog over TCP to that Filebeat listener. To read an existing log file instead, set `var.input: file` and set `var.paths` to the ASA log files. [Elastic's Cisco ASA module configuration](https://www.elastic.co/guide/en/beats/filebeat/8.15/filebeat-module-cisco.html).
+
+  ### Update Your Configuration File
+
+  <UpdateFilebeatConfigFile />
+
+  Use `output.logstash` with TLS enabled and your stack's Beats host and SSL port. Keep the module's `[@metadata][pipeline]` on events sent to hosted Logstash. The route looks for `cisco-asa` in that value and selects the `cisco-shared-asa-ftd` ingest pipeline (shared by Cisco ASA and FTD) in OpenSearch.
+
+  Logit.io installs this route and ingest pipeline on your stack, so `filebeat setup --pipelines` is unnecessary.
 
   ### Validate configuration
 
   <ValidateBeat beatname="filebeat" />
 
-  ### Start filebeat
+  ### Start Filebeat
 
   <StartFilebeat />
 
@@ -274,22 +95,22 @@ Follow the steps below to send your observability data to Logit.io
   <DiagnoseNoData />
 </Steps>
 
-### Cisco Meraki Logging Overview
+### Cisco ASA Logging Overview
 
-Cisco ASA (Adaptive Security Appliance) is a network security device that provides firewall, VPN, and other security services for enterprise networks. ASA devices are typically deployed at the edge of the network to protect it from external threats and to control access to internal resources.
-      
-ASA devices generate a variety of logs that record various events and activities on the network. These logs are used to monitor network security, troubleshoot issues, and identify security threats. 
+Cisco ASA (Adaptive Security Appliance) is a network security device that provides firewall, VPN and other security services for enterprise networks. ASA devices are typically deployed at the edge of the network to protect it from external threats and to control access to internal resources.
+
+ASA devices generate a variety of logs that record various events and activities on the network. These logs are used to monitor network security, troubleshoot issues and identify security threats.
 
 Here are some common types of logs generated by ASA devices:
 
-_System Logs_: These logs record system-level events such as device startup, shutdown, and configuration changes.
+_System Logs_: These logs record system-level events such as device startup, shutdown and configuration changes.
 
-_Connection Logs_: These logs record details about network connections such as source and destination IP addresses, protocols, and ports.
+_Connection Logs_: These logs record details about network connections such as source and destination IP addresses, protocols and ports.
 
 _Access Logs_: These logs record information about access attempts to the network, including login attempts and access requests.
 
-_Threat Logs_: These logs record security-related events such as intrusion attempts, malware detections, and security policy violations.
+_Threat Logs_: These logs record security-related events such as intrusion attempts, malware detections and security policy violations.
 
-_VPN Logs_: These logs record details about VPN connections such as user authentication, encryption, and tunneling.
+_VPN Logs_: These logs record details about VPN connections such as user authentication, encryption and tunnelling.
 
-ASA devices provide real-time visibility into network activity through the ASA dashboard, which can be used to search and filter logs based on various criteria such as time range, device, event type, and severity. The logs can also be exported for further analysis or integration with third-party tools. ASA devices can also be integrated with Cisco Security Manager (CSM) to provide centralized management and reporting for multiple ASA devices.
+ASA devices provide real-time visibility into network activity through the ASA dashboard, which can be used to search and filter logs based on various criteria such as time range, device, event type and severity. The logs can also be exported for further analysis or integration with third-party tools. ASA devices can also be integrated with Cisco Security Manager (CSM) to provide centralised management and reporting for multiple ASA devices.

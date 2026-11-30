@@ -1,0 +1,93 @@
+---
+title: Envoy Proxy
+metaTitle: Configure Filebeat to Ship Envoy Proxy Logs to Logit.io
+subTitle: Ship Envoy Proxy access logs to Logstash with Filebeat
+logo: filebeat
+color: "#00bfb3"
+description: Configure Filebeat to send Envoy Proxy access logs to your Logit.io stack via Logstash.
+stackTypes: logs
+sslPortType: beats-ssl
+tags: Beats, Logs, Filebeat, Envoy Proxy, Access Logs
+---
+
+Follow the steps below to send your observability data to Logit.io.
+
+<Steps>
+  ## Logs
+
+  Configure Filebeat to send Envoy Proxy access logs to your Logit.io stack via Logstash.
+
+  ### Install Integration
+  <InstallIntegration/>
+
+  ### Install Filebeat
+
+  <InstallFilebeat />
+
+  ### Enable the Envoy Proxy Module
+
+  Enable the `envoyproxy` Filebeat module for your installation.
+
+  <Tabs items={["Windows", "Linux", "macOS", "DEB", "RPM"]}>
+    <Tab>
+      ```ps1 copy
+      .\filebeat.exe modules enable envoyproxy
+      ```
+    </Tab>
+    <Tab>
+      ```bash copy
+      sudo ./filebeat modules enable envoyproxy
+      ```
+    </Tab>
+    <Tab>
+      ```bash copy
+      ./filebeat modules enable envoyproxy
+      ```
+    </Tab>
+    <Tab>
+      ```bash copy
+      sudo filebeat modules enable envoyproxy
+      ```
+    </Tab>
+    <Tab>
+      ```bash copy
+      sudo filebeat modules enable envoyproxy
+      ```
+    </Tab>
+  </Tabs>
+
+  In `modules.d/envoyproxy.yml`, enable the `log` fileset.
+
+  ```yml copy
+  - module: envoyproxy
+    log:
+      enabled: true
+      var.paths: ["/var/log/envoy.log"]
+  ```
+
+  Configure Envoy Proxy to write access logs to a file. Set `var.paths` to the path Filebeat can read. [Elastic's Envoy Proxy module configuration](https://www.elastic.co/guide/en/beats/filebeat/8.15/filebeat-module-envoyproxy.html).
+
+  ### Update Your Configuration File
+
+  <UpdateFilebeatConfigFile />
+
+  Use `output.logstash` with TLS enabled and your stack's Beats host and SSL port. Keep the module's `[@metadata][pipeline]` on events sent to hosted Logstash. The route looks for `envoyproxy-log` in that value and selects the `envoyproxy-log-entry` ingest pipeline in OpenSearch.
+
+  Logit.io installs this route and ingest pipeline on your stack, so `filebeat setup --pipelines` is unnecessary.
+
+  ### Validate configuration
+
+  <ValidateBeat beatname="filebeat" />
+
+  ### Start Filebeat
+
+  <StartFilebeat />
+
+  ### Launch OpenSearch Dashboards to View Your Data
+
+  <LaunchVisualizer type="logs" />
+
+  ### How to diagnose no data in Stack
+
+  <DiagnoseNoData />
+</Steps>

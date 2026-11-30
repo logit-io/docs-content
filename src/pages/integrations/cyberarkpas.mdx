@@ -1,0 +1,95 @@
+---
+title: CyberArk PAS
+metaTitle: Configure Filebeat to Ship CyberArk PAS Logs to Logit.io
+subTitle: Ship CyberArk Privileged Account Security (PAS) Vault audit logs to Logstash with Filebeat
+logo: filebeat
+color: "#00bfb3"
+description: Configure Filebeat to send CyberArk Privileged Account Security (PAS) Vault audit logs to your Logit.io stack via Logstash.
+stackTypes: logs
+sslPortType: beats-ssl
+tags: Beats, Logs, Filebeat, CyberArk PAS, Vault, Audit Logs, Syslog
+---
+
+Follow the steps below to send your observability data to Logit.io.
+
+<Steps>
+  ## Logs
+
+  Configure Filebeat to send CyberArk Privileged Account Security (PAS) Vault audit logs to your Logit.io stack via Logstash.
+
+  ### Install Integration
+  <InstallIntegration/>
+
+  ### Install Filebeat
+
+  <InstallFilebeat />
+
+  ### Enable the CyberArk PAS Module
+
+  Enable the `cyberarkpas` Filebeat module for your installation.
+
+  <Tabs items={["Windows", "Linux", "macOS", "DEB", "RPM"]}>
+    <Tab>
+      ```ps1 copy
+      .\filebeat.exe modules enable cyberarkpas
+      ```
+    </Tab>
+    <Tab>
+      ```bash copy
+      sudo ./filebeat modules enable cyberarkpas
+      ```
+    </Tab>
+    <Tab>
+      ```bash copy
+      ./filebeat modules enable cyberarkpas
+      ```
+    </Tab>
+    <Tab>
+      ```bash copy
+      sudo filebeat modules enable cyberarkpas
+      ```
+    </Tab>
+    <Tab>
+      ```bash copy
+      sudo filebeat modules enable cyberarkpas
+      ```
+    </Tab>
+  </Tabs>
+
+  In `modules.d/cyberarkpas.yml`, enable the `audit` fileset.
+
+  ```yml copy
+  - module: cyberarkpas
+    audit:
+      enabled: true
+      var.input: tcp
+      var.syslog_host: 0.0.0.0
+      var.syslog_port: 9301
+  ```
+
+  Set `var.syslog_host` to the interface Filebeat should listen on and set `var.syslog_port` to the listening port. Configure the Vault to send audit events over TCP to that Filebeat listener using RFC 5424 syslog and the Elastic JSON translator. [Elastic's CyberArk PAS module configuration](https://www.elastic.co/guide/en/beats/filebeat/8.15/filebeat-module-cyberarkpas.html).
+
+  ### Update Your Configuration File
+
+  <UpdateFilebeatConfigFile />
+
+  Use `output.logstash` with TLS enabled and your stack's Beats host and SSL port. Keep the module's `[@metadata][pipeline]` on events sent to hosted Logstash. The route looks for `cyberarkpas-audit` in that value and selects the `cyberarkpas-audit` ingest pipeline in OpenSearch.
+
+  Logit.io installs this route and ingest pipeline on your stack, so `filebeat setup --pipelines` is unnecessary.
+
+  ### Validate configuration
+
+  <ValidateBeat beatname="filebeat" />
+
+  ### Start Filebeat
+
+  <StartFilebeat />
+
+  ### Launch OpenSearch Dashboards to View Your Data
+
+  <LaunchVisualizer type="logs" />
+
+  ### How to diagnose no data in Stack
+
+  <DiagnoseNoData />
+</Steps>

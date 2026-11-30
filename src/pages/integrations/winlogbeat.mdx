@@ -5,16 +5,16 @@ pageTitle: Winlogbeat Configuration
 subTitle: Ship logs to Logit.io via Winlogbeat
 logo: winlogbeat
 color: "#00bfb3"
-description: Configure Winlogbeat to send Windows Security, System, and Application event logs to Logit.io. Setup guide for SIEM workflows and OpenSearch Dashboards.
+description: Configure Winlogbeat to send Windows Security, System and Application event logs to Logit.io. Setup guide for SIEM workflows and OpenSearch Dashboards.
 stackTypes: logs
 sslPortType: beats-ssl
 tags: Beats, Logs, Windows, Microsoft, System, Event Log, Logging, Winlogbeat
 dashboardIds: winlogbeat
 ---
 
-Ship Windows event logs to Logit.io with Winlogbeat: install the agent as a Windows service, point it at your Logstash endpoint, and view Security / System / Application events in OpenSearch Dashboards.
+Ship Windows event logs to Logit.io with Winlogbeat. Install the agent as a Windows service, point it at your stack's Logstash Beats endpoint and view Security, System and Application events in OpenSearch Dashboards.
 
-Winlogbeat is a Windows-specific event-log shipping agent. Use it for security logging, failed-logon investigations, and SIEM-style workflows on managed OpenSearch.
+Winlogbeat is a Windows-specific event-log shipping agent. Use it for security logging, failed-logon investigations and SIEM-style workflows on managed OpenSearch.
 
 <Steps>
   ## Logs
@@ -33,6 +33,10 @@ Winlogbeat is a Windows-specific event-log shipping agent. Use it for security l
   ### Update Your Configuration File
   
   <WinlogBeatConfigFile />
+
+  In `winlogbeat.yml`, list the channels you want to collect under `winlogbeat.event_logs`. The example includes `Security`, `System` and `Application`. Keep `Microsoft-Windows-Sysmon/Operational` if you collect [Sysmon events](/integrations/sysmon/).
+
+  Use `output.logstash` with TLS enabled and your stack's Beats host and SSL port. Hosted Logstash selects the `winlogbeat-routing` ingest pipeline when `[@metadata][pipeline]` contains `winlogbeat-` or `agent.type` is `winlogbeat`. Keep these fields intact if your events pass through an intermediate service.
 
   ### Validate Configuration
 
