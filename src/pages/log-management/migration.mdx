@@ -1,7 +1,7 @@
 ---
 title: Migrate to Logit.io
-metaTitle: Migrate Your Logs to Logit.io | Splunk, Datadog, Elastic and Loki Guides
-description: Move log shipping from Splunk, Datadog, Elastic or Loki and Grafana Cloud to Logit.io. Each guide covers what carries over, how to cut over senders and what to rebuild.
+metaTitle: Migrate Your Logs to Logit.io | Splunk, Datadog, Elastic and More
+description: Move log shipping from Splunk, Datadog, Elastic, AWS CloudWatch Logs and other platforms to Logit.io. See what carries over, how to cut over senders and what to rebuild.
 pagination: false
 timestamp: false
 stackTypes: logs
@@ -17,6 +17,12 @@ Move your logs to Logit.io in stages. Each guide lists what carries over, what t
 | Datadog | [Migrate from Datadog](/log-management/migration/from-datadog) | Vector as a proxy for the Datadog Agent, or replace the Agent with OpenTelemetry or Alloy. |
 | Elastic | [Migrate from Elastic](/log-management/migration/from-elastic) | Point Beats and Elastic Agent at your hosted Logstash. |
 | Loki and Grafana Cloud | [Migrate from Loki and Grafana Cloud](/log-management/migration/from-loki-grafana-cloud) | Grafana Alloy to Hosted OpenTelemetry. |
+| Logz.io | [Migrate from Logz.io](/log-management/migration/from-logz-io) | Repoint the OpenTelemetry Collector, Filebeat or Fluentd. |
+| AWS CloudWatch Logs | [Migrate from AWS CloudWatch Logs](/log-management/migration/from-aws-cloudwatch-logs) | Collect at the source with OpenTelemetry, Fluent Bit or FireLens, or forward log groups with Lambda. |
+| Papertrail | [Migrate from Papertrail](/log-management/migration/from-papertrail) | Change the rsyslog or remote_syslog2 destination to hosted Logstash over syslog TLS. |
+| Loggly | [Migrate from Loggly](/log-management/migration/from-loggly) | Repoint syslog shippers or adapt HTTP/S senders to the HTTPS JSON API. |
+| Sumo Logic | [Migrate from Sumo Logic](/log-management/migration/from-sumo-logic) | Repoint the OpenTelemetry Collector or replace the Installed Collector. |
+| New Relic Logs | [Migrate from New Relic Logs](/log-management/migration/from-new-relic-logs) | Repoint OTLP senders or move to standard Fluent Bit, Fluentd or Logstash outputs. |
 
 ## Before you start
 

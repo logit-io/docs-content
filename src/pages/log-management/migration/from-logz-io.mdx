@@ -1,0 +1,91 @@
+---
+title: Migrate from Logz.io
+metaTitle: Migrate from Logz.io to Logit.io | OpenTelemetry, Filebeat and Fluentd
+description: Move logs from Logz.io to your Logit.io Logs stack. Repoint the OpenTelemetry Collector, Filebeat or Fluentd and verify the fields you use for searches and alerts.
+stackTypes: logs
+sslPortType: beats-ssl
+---
+
+# Migrate from Logz.io
+
+Move new logs from Logz.io to your Logit.io Logs stack. Start with Hosted OpenTelemetry if you already run a Collector. You can also keep Filebeat or Fluentd and change its output.
+
+## What carries over
+
+| Logz.io | Logit.io |
+| --- | --- |
+| OpenTelemetry Collector receivers and processors | Keep them and [change the exporter](#option-1-point-the-opentelemetry-collector-at-logitio). |
+| Filebeat files, inputs and processors | Keep them and [change the Logstash output](#option-2-change-the-filebeat-output). |
+| Fluentd sources, filters and tags | Keep them and [replace the output plugin](#option-3-change-the-fluentd-output). |
+| Metrics and traces | Send with OpenTelemetry. They are stored only if the stack has the [Metrics](/infrastructure-metrics/overview) or [APM](/application-performance-monitoring/getting-started) add-on. This guide moves logs. |
+| Log parsing, dashboards and alerts | Rebuild with [Logstash filters](/log-management/ingestion-pipeline/logstash-filters), [OpenSearch Dashboards](/log-management/opensearch/opensearch-dashboards/overview) and [Logit.io alerts](/log-management/alerting/overview). |
+
+## Option 1: point the OpenTelemetry Collector at Logit.io
+
+Check that [Hosted OpenTelemetry](/opentelemetry/hosted-opentelemetry) is switched on for your Logs stack and open the stack's **Endpoints** page. Copy the base URL and the Basic auth credentials. The username is `{stackId}-otel` and the password is your stack's Hosted OpenTelemetry API key.
+
+1. Add this extension and exporter to the Collector's existing configuration. Use a build with both components, such as `otelcol-contrib`. Replace `{stackId}` and `<your-hosted-otel-api-key>` with your stack's values.
+
+   ```yaml copy filename="config.yaml"
+   extensions:
+     basicauth/logit:
+       client_auth:
+         username: "{stackId}-otel"
+         password: "<your-hosted-otel-api-key>"
+
+   exporters:
+     otlp_http/logit:
+       endpoint: https://{stackId}-otel.logit.io
+       auth:
+         authenticator: basicauth/logit
+   ```
+
+2. Add `basicauth/logit` to `service.extensions`. In `service.pipelines.logs.exporters`, replace the Logz.io exporter with `otlp_http/logit`. You can list both exporters during the comparison.
+3. Keep the receivers and processors in the logs pipeline. The new exporter sends `http/protobuf` over HTTPS. Use the base URL as shown.
+4. Validate the merged file using the same Collector build that will run it. For Contrib, run the following.
+
+   ```bash copy
+   otelcol-contrib validate --config=config.yaml
+   ```
+
+5. Restart the Collector on a test host. Once the logs match, remove the exporter for `<your-logz-io-listener>` and its token from the configuration. Check for other pipelines that still use that exporter before removing it.
+
+## Option 2: change the Filebeat output
+
+Use the [Filebeat integration](/integrations/filebeat) to check the stack's Beats SSL port. The example fills in the connection details when you sign in and select a stack.
+
+1. In `filebeat.yml`, keep the inputs and your own enrichment fields. Remove any Logz.io token and fields added only for the old listener.
+2. Replace the existing `output.logstash` block and its Logz.io listener and TLS settings. Filebeat uses one output.
+
+   ```yml copy filename="filebeat.yml" /@logstash.host/ /@logstash.sslPort/
+   output.logstash:
+     hosts: ["@logstash.host:@logstash.sslPort"]
+     loadbalance: true
+     ssl.enabled: true
+   ```
+
+3. Validate the configuration using the Filebeat integration steps for your operating system, then restart the same instance. Keep its data directory so it can resume from its saved file positions.
+
+If you need a side-by-side test, run a separate Filebeat instance with its own configuration and `--path.data` directory. Limit it to a test source.
+
+## Option 3: change the Fluentd output
+
+The [Fluentd integration](/integrations/fluentd) shows how to install `fluent-plugin-logit` and gives you a pre-filled output for your stack's TCP SSL port.
+
+1. Keep your `<source>` and `<filter>` blocks. Find the `<match>` block that sends to Logz.io and note its tag pattern and any secondary outputs.
+2. Replace the Logz.io output with the documented `@type logit` output. Apply it to the same tags. Use a writable file buffer path if you enable buffering, and drain any queued data for the old output before switching.
+3. Restart Fluentd and confirm that records with the expected tags arrive. Remove the old listener and token after cutover.
+
+## Check the cutover
+
+1. In OpenSearch Dashboards, open Discover and find a new event from each shipper you changed.
+2. Compare counts over the same time window in Logz.io and Logit.io. Check a multiline message and the host and service fields you search on.
+3. Rebuild any parsing that previously ran in Logz.io. Use a [Logstash filter](/log-management/ingestion-pipeline/logstash-filters) if a search or alert needs the original field names.
+4. Rebuild the dashboards and alerts your team uses, then retire any old log outputs and credentials still in use for the test.
+
+## Not covered
+
+- The Logz.io listener protocol and shipping tokens as Logit.io inputs.
+- Importing existing logs, dashboards or alerts from Logz.io.
+
+If you need help planning a migration, contact support via <IntercomButton text="live chat" />.
