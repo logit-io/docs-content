@@ -1,0 +1,153 @@
+---
+title: Migrate from Loki and Grafana Cloud
+metaTitle: Migrate from Loki and Grafana Cloud to Logit.io | Grafana Alloy Guide
+description: Move logs from Loki or Grafana Cloud Logs to Logit.io with Grafana Alloy. Convert a Promtail or Grafana Agent configuration, then export over OTLP HTTP to Hosted OpenTelemetry.
+stackTypes: logs
+---
+
+# Migrate from Loki and Grafana Cloud
+
+Move log collection from Loki or Grafana Cloud Logs to your Logit.io Logs stack with Grafana Alloy. Alloy reads your files as before and exports to Logit.io over OTLP HTTP instead of the Loki push API.
+
+<Callout type="warning">
+Promtail reached end of life on 2 March 2026. Grafana Agent (Static mode, Flow mode and Operator) reached end of life on 1 November 2025. Neither receives security or bug fixes. This guide moves you to Alloy at the same time.
+</Callout>
+
+## What carries over
+
+| Loki or Grafana Cloud | Logit.io |
+| --- | --- |
+| Promtail or Grafana Agent log scraping | Convert to [Grafana Alloy](/integrations/grafana-alloy) with `alloy convert`. |
+| `loki.write` or a Promtail `clients` entry | Replace with `otelcol.exporter.otlphttp` to [Hosted OpenTelemetry](/opentelemetry/hosted-opentelemetry). |
+| Loki labels | Sent as OpenTelemetry log attributes. Check the field names in Discover after the first logs arrive. |
+| LogQL queries, dashboards and alert rules | Rebuild in [OpenSearch Dashboards](/log-management/opensearch/opensearch-dashboards/overview) and [Logit.io alerts](/log-management/alerting/overview). |
+| Metrics scraped by Alloy | Out of scope here. See [Remote Write](/infrastructure-metrics/ingestion-pipeline/remote-write). |
+| Logs already stored in Loki | Not moved. Keep Loki for history until it ages out. |
+
+## Before you start
+
+1. [Enable Hosted OpenTelemetry](/opentelemetry/hosted-opentelemetry) on your Logs stack.
+2. Copy the username (`{stackId}-otel`) and the Hosted OpenTelemetry API key from the stack's **Endpoints** page.
+3. [Install Alloy](https://grafana.com/docs/alloy/latest/set-up/install/) on the host, or use the Alloy you already run.
+
+## Step 1: convert your configuration
+
+Alloy converts Promtail and Grafana Agent Static configurations. Convert, then read the output and any diagnostics before you run it.
+
+<Tabs items={["Promtail", "Grafana Agent Static"]}>
+  <Tab>
+  ```bash copy
+  alloy convert --source-format=promtail --output=config.alloy promtail.yaml
+  ```
+  </Tab>
+  <Tab>
+  ```bash copy
+  alloy convert --source-format=static --output=config.alloy agent.yaml
+  ```
+  </Tab>
+</Tabs>
+
+The converter is best-effort. Grafana's migration guides, [from Promtail](https://grafana.com/docs/alloy/latest/set-up/migrate/from-promtail/) and [from Grafana Agent](https://grafana.com/docs/alloy/latest/set-up/migrate/), describe the diagnostic report and the flags for partial conversions. Grafana Agent Flow configurations use Alloy-style components, so follow Grafana's guide for those.
+
+A converted Promtail file ends in a `loki.source.file` component that forwards to `loki.write`, like this.
+
+```hcl
+loki.source.file "system" {
+  targets = [{
+    __address__ = "localhost",
+    __path__    = "/var/log/*.log",
+    job         = "varlogs",
+  }]
+  forward_to = [loki.write.default.receiver]
+
+  file_match {
+    enabled = true
+  }
+  legacy_positions_file = "/tmp/positions.yaml"
+}
+
+loki.write "default" {
+  endpoint {
+    url = "https://<your-loki-push-url>/loki/api/v1/push"
+  }
+}
+```
+
+## Step 2: send to Logit.io
+
+Change `forward_to` so entries reach an `otelcol.receiver.loki` component, then add the exporter. Keep the `file_match` block and positions setting that the converter wrote, so Alloy finds the same files and resumes from the same place. To compare data first, keep `loki.write` and list both receivers in `forward_to`.
+
+```hcl copy filename="config.alloy" showLineNumbers
+loki.source.file "system" {
+  targets = [{
+    __address__ = "localhost",
+    __path__    = "/var/log/*.log",
+    job         = "varlogs",
+  }]
+  forward_to = [
+    loki.write.default.receiver,
+    otelcol.receiver.loki.logit.receiver,
+  ]
+
+  file_match {
+    enabled = true
+  }
+  legacy_positions_file = "/tmp/positions.yaml"
+}
+
+loki.write "default" {
+  endpoint {
+    url = "https://<your-loki-push-url>/loki/api/v1/push"
+
+    basic_auth {
+      username = "<your-loki-username>"
+      password = sys.env("LOKI_PASSWORD")
+    }
+  }
+}
+
+otelcol.receiver.loki "logit" {
+  output {
+    logs = [otelcol.exporter.otlphttp.logit.input]
+  }
+}
+
+otelcol.auth.basic "logit" {
+  username = "{stackId}-otel"
+  password = sys.env("LOGIT_OTEL_API_KEY")
+}
+
+otelcol.exporter.otlphttp "logit" {
+  client {
+    endpoint = "https://{stackId}-otel.logit.io"
+    auth     = otelcol.auth.basic.logit.handler
+  }
+}
+```
+
+- Replace `{stackId}` with your Logs stack ID. Use HTTPS on the default port 443, with no custom port.
+- Use `otelcol.exporter.otlphttp`. Hosted OpenTelemetry accepts OTLP over HTTP only, not gRPC.
+- Set `LOGIT_OTEL_API_KEY` in the Alloy service's environment file. The [Grafana Alloy](/integrations/grafana-alloy) page shows where.
+- Delete `loki.write "default"` and its entry in `forward_to` once you are happy with the data.
+
+Check the file, then restart Alloy.
+
+```bash copy
+alloy validate config.alloy
+sudo systemctl restart alloy
+```
+
+## Step 3: check the cutover
+
+1. In OpenSearch Dashboards, open Discover and check that logs arrive from each host.
+2. Compare daily counts for one job in Loki or Grafana Cloud and in Logit.io.
+3. Check how your labels appear as fields, then add a [Logstash filter](/log-management/ingestion-pipeline/logstash-filters) if you want different names.
+4. Rebuild the searches, dashboards and alerts your team relies on.
+5. Remove the Loki destination and the old credentials.
+
+## Not covered
+
+- The Loki push API, LogQL and Grafana Cloud Logs as a query target.
+- Moving existing logs out of Loki or Grafana Cloud.
+
+If you need help planning a migration, contact support via <IntercomButton text="live chat" />.

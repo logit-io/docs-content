@@ -1,0 +1,36 @@
+---
+title: Migrate to Logit.io
+metaTitle: Migrate Your Logs to Logit.io | Splunk, Datadog, Elastic and Loki Guides
+description: Move log shipping from Splunk, Datadog, Elastic or Loki and Grafana Cloud to Logit.io. Each guide covers what carries over, how to cut over senders and what to rebuild.
+pagination: false
+timestamp: false
+stackTypes: logs
+---
+
+# Migrate to Logit.io
+
+Move your logs to Logit.io in stages. Each guide lists what carries over, what to change on your senders and what you rebuild, and it flags the limits to check before you cut over.
+
+| Coming from | Guide | Main route to Logit.io |
+| --- | --- | --- |
+| Splunk | [Migrate from Splunk](/log-management/migration/from-splunk) | HEC senders change endpoint and token, with compression and indexer acknowledgement off. Forwarders move to Filebeat, OpenTelemetry, Vector or Cribl. |
+| Datadog | [Migrate from Datadog](/log-management/migration/from-datadog) | Vector as a proxy for the Datadog Agent, or replace the Agent with OpenTelemetry or Alloy. |
+| Elastic | [Migrate from Elastic](/log-management/migration/from-elastic) | Point Beats and Elastic Agent at your hosted Logstash. |
+| Loki and Grafana Cloud | [Migrate from Loki and Grafana Cloud](/log-management/migration/from-loki-grafana-cloud) | Grafana Alloy to Hosted OpenTelemetry. |
+
+## Before you start
+
+1. [Create a Logit.io account and a Logs stack](/getting-started/account-and-stack).
+2. List every sender, such as agents, forwarders, SDKs, cloud integrations and scripts, and what each one collects.
+3. Run old and new pipelines side by side until the counts and fields match.
+4. Cut senders over in groups, starting with one that has low risk.
+
+## Shipper guides
+
+- [Vector](/integrations/vector)
+- [Grafana Alloy](/integrations/grafana-alloy)
+- [Cribl Stream and Edge](/integrations/cribl)
+- [NXLog](/integrations/nxlog)
+- [Splunk HEC](/integrations/splunk-hec)
+- [JSON via HTTP/S](/integrations/http)
+- [Hosted OpenTelemetry](/opentelemetry/hosted-opentelemetry)

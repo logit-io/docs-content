@@ -1,0 +1,98 @@
+---
+title: Migrate from Elastic
+metaTitle: Migrate from Elastic to Logit.io | Beats and Elastic Agent Output
+description: Move logs from an Elastic Stack to Logit.io. Change the output of Filebeat, Winlogbeat, Metricbeat and standalone Elastic Agent to your hosted Logstash, and rebuild dashboards in OpenSearch Dashboards.
+stackTypes: logs
+sslPortType: beats-ssl
+---
+
+# Migrate from Elastic
+
+If you already ship logs with Beats or Elastic Agent, the move to Logit.io is mostly an output change. Keep your inputs and point the output at your stack's hosted Logstash over TLS.
+
+## What carries over
+
+| Elastic | Logit.io |
+| --- | --- |
+| Filebeat, Winlogbeat, Metricbeat and Auditbeat inputs | Keep them. Change the output to `output.logstash`. |
+| Standalone Elastic Agent inputs | Keep them. Change the output to the `logstash` type. |
+| Beats `output.elasticsearch` or `cloud.id` | Replace with `output.logstash`. |
+| Elasticsearch ingest pipelines for modules such as CEF and Winlogbeat | Logit.io installs the route and ingest pipeline on your stack. Check each [integration page](/integrations) to see whether your module is covered. |
+| Custom Logstash pipelines | Add them as [Logstash filters](/log-management/ingestion-pipeline/logstash-filters) in the filter editor. A local Logstash can also send to your stack, as shown on [Local Logstash](/integrations/logstash). |
+| Kibana dashboards, visualisations and alerts | Rebuild in [OpenSearch Dashboards](/log-management/opensearch/opensearch-dashboards/overview) and [Logit.io alerts](/log-management/alerting/overview). |
+
+## Change a Beat's output
+
+1. Open the Beat's integration page, such as [Filebeat](/integrations/filebeat), [Winlogbeat](/integrations/winlogbeat) or [Metricbeat](/integrations/metricbeat). Each page is pre-filled with your stack's host and Beats SSL port when you are signed in.
+2. In `filebeat.yml`, remove the `output.elasticsearch` section and any `cloud.id` and `cloud.auth` settings. A Beat can have only one output.
+3. Add the Logstash output.
+
+   ```yml copy filename="filebeat.yml" /@logstash.host/ /@logstash.sslPort/
+   output.logstash:
+     hosts: ["@logstash.host:@logstash.sslPort"]
+     loadbalance: true
+     ssl.enabled: true
+   ```
+
+4. Test the configuration and restart the Beat. Each integration page has the commands for your operating system.
+
+Keep the module-generated `[@metadata][pipeline]` field on events that go to hosted Logstash, so Logit.io can select the right pipeline. For the CEF module, Logit.io installs the pipeline on your stack, so `filebeat setup --pipelines` is unnecessary. See the [CEF](/integrations/cef) and [Winlogbeat](/integrations/winlogbeat) pages.
+
+To compare old and new side by side, run a second instance of the Beat with its own configuration and its own `--path.data` directory, and send that instance to Logit.io.
+
+## Change a standalone Elastic Agent's output
+
+Use the `logstash` output type in `elastic-agent.yml`, as on the [Elastic Agent](/integrations/elastic-agent) page. This guide covers standalone agents configured from a file.
+
+To switch an agent completely, replace its `default` output with the Logstash output.
+
+```yml copy filename="elastic-agent.yml" /@logstash.host/ /@logstash.sslPort/
+outputs:
+  default:
+    type: logstash
+    hosts: ["@logstash.host:@logstash.sslPort"]
+    loadbalance: true
+    ssl:
+      enabled: true
+```
+
+To compare old and new side by side, keep your current `default` output and add the Logit.io output under another name. Each input sends to the output named in its `use_output` setting, so copy the input you want to compare, give the copy a new `id` and set `use_output: logit`.
+
+```yml copy filename="elastic-agent.yml" /@logstash.host/ /@logstash.sslPort/
+outputs:
+  logit:
+    type: logstash
+    hosts: ["@logstash.host:@logstash.sslPort"]
+    loadbalance: true
+    ssl:
+      enabled: true
+
+inputs:
+  - type: filestream
+    id: my-logs-logit
+    use_output: logit
+    streams:
+      - id: my-logs-logit-stream
+        data_stream:
+          dataset: generic
+        paths:
+          - /var/log/*.log
+```
+
+Remove the old input and output when the data matches. Add the `outputs.logit` block next to your existing `outputs` entries rather than replacing them.
+
+## Check the cutover
+
+1. In OpenSearch Dashboards, open Discover and check that events arrive from each host.
+2. Compare daily counts and field names with your Elastic indices. Add [Logstash filters](/log-management/ingestion-pipeline/logstash-filters) where you relied on Elastic ingest pipelines that Logit.io does not install.
+3. Allow the Beats SSL port in any outbound firewall.
+4. Rebuild the dashboards and alerts your team uses. To install prebuilt dashboards for supported sources, choose **Install Dashboards** on your Logs stack.
+5. Remove the old output when the data matches.
+
+## Not covered
+
+- Sending Beats or Elastic Agent output straight to an Elasticsearch API. Use the Logstash output.
+- Fleet-managed agent policies. This guide covers configuration files.
+- Moving existing indices out of Elasticsearch. Cut senders over for new data and keep your old cluster for history until it ages out.
+
+If you need help planning a migration, contact support via <IntercomButton text="live chat" />.

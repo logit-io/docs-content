@@ -1,0 +1,140 @@
+---
+title: Grafana Alloy
+metaTitle: Grafana Alloy — Send Logs to Logit.io with Hosted OpenTelemetry
+subTitle: Ship logs from Grafana Alloy over OTLP HTTP with Basic auth
+logo: opentelemetry
+color: "#f46800"
+description: Send logs from Grafana Alloy to your Logit.io stack over OTLP HTTP with Basic auth to Hosted OpenTelemetry. Replaces Promtail and Grafana Agent, which have reached end of life.
+stackTypes: logs
+tags: Logs, Grafana Alloy, Alloy, OpenTelemetry, OTLP, Promtail, Grafana Agent, Loki
+---
+
+Use Grafana Alloy to collect log files and send them to your Logit.io Logs stack over OTLP HTTP. Alloy is Grafana's distribution of the OpenTelemetry Collector. It exports to your stack's [Hosted OpenTelemetry](/opentelemetry/hosted-opentelemetry) endpoint with Basic auth. Applications can also send traces and metrics through the same exporter.
+
+<Callout type="warning">
+Promtail reached end of life on 2 March 2026. Grafana Agent (Static mode, Flow mode and Operator) reached end of life on 1 November 2025. Neither receives security or bug fixes. If you still run either, move to Alloy. See [Migrate from Loki and Grafana Cloud](/log-management/migration/from-loki-grafana-cloud) for the steps.
+</Callout>
+
+<Steps>
+  ## Logs
+
+  ### Install integration
+
+  <InstallIntegration/>
+
+  ### Before you start
+
+  1. [Enable Hosted OpenTelemetry](/opentelemetry/hosted-opentelemetry) on your Logs stack if the card on the stack's **Endpoints** page does not already show connection details.
+  2. Copy the username and the Hosted OpenTelemetry API key from the **Hosted OpenTelemetry** section of the **Endpoints** page. The username is `{stackId}-otel`. Use the Hosted OpenTelemetry API key as the password, not your OpenSearch key.
+  3. [Install Alloy](https://grafana.com/docs/alloy/latest/set-up/install/) on the server that holds the logs.
+
+  The destination is `https://{stackId}-otel.logit.io`. Replace `{stackId}` with your Logs stack ID. Use HTTPS on the default port 443, with no custom port. Hosted OpenTelemetry accepts OTLP over HTTP only, so use the `otelcol.exporter.otlphttp` component. Do not use `otelcol.exporter.otlp`, which sends over gRPC.
+
+  ### Configure Alloy
+
+  Save this as your Alloy configuration file. On Linux packages this is `/etc/alloy/config.alloy`. Change `__path__` to the log files you want to collect.
+
+  ```hcl copy filename="config.alloy" showLineNumbers
+  local.file_match "app_logs" {
+    path_targets = [{
+      __path__ = "/var/log/*.log",
+      job      = "varlogs",
+    }]
+  }
+
+  loki.source.file "app_logs" {
+    targets       = local.file_match.app_logs.targets
+    forward_to    = [otelcol.receiver.loki.logit.receiver]
+    tail_from_end = true
+  }
+
+  otelcol.receiver.loki "logit" {
+    output {
+      logs = [otelcol.processor.batch.logit.input]
+    }
+  }
+
+  otelcol.receiver.otlp "local_apps" {
+    http {
+      endpoint = "127.0.0.1:4318"
+    }
+
+    grpc {
+      endpoint = "127.0.0.1:4317"
+    }
+
+    output {
+      logs    = [otelcol.processor.batch.logit.input]
+      metrics = [otelcol.processor.batch.logit.input]
+      traces  = [otelcol.processor.batch.logit.input]
+    }
+  }
+
+  otelcol.processor.batch "logit" {
+    output {
+      logs    = [otelcol.exporter.otlphttp.logit.input]
+      metrics = [otelcol.exporter.otlphttp.logit.input]
+      traces  = [otelcol.exporter.otlphttp.logit.input]
+    }
+  }
+
+  otelcol.auth.basic "logit" {
+    username = "{stackId}-otel"
+    password = sys.env("LOGIT_OTEL_API_KEY")
+  }
+
+  otelcol.exporter.otlphttp "logit" {
+    client {
+      endpoint = "https://{stackId}-otel.logit.io"
+      auth     = otelcol.auth.basic.logit.handler
+    }
+  }
+  ```
+
+  How the pipeline works:
+
+  - `loki.source.file` reads the files and `otelcol.receiver.loki` converts each entry to an OpenTelemetry log record. `tail_from_end = true` starts at the end of each file the first time Alloy sees it, so write a new log line after Alloy starts. Remove it to read existing content too.
+  - `otelcol.receiver.otlp` is optional. It lets local applications send OTLP logs, traces and metrics to Alloy on loopback ports. Delete the whole block, and the `metrics` and `traces` lines in the batch processor's `output`, if you only collect files.
+  - `otelcol.auth.basic` reads the API key from the `LOGIT_OTEL_API_KEY` environment variable, so the key stays out of the file.
+  - Traces and metrics are accepted, but they are stored only if your stack has the [APM](/application-performance-monitoring/getting-started) or [Metrics](/infrastructure-metrics/overview) add-on. Logs need no add-on.
+
+  ### Set the API key and start Alloy
+
+  Set `LOGIT_OTEL_API_KEY` in the environment of the Alloy service. For the Linux packages, add it to the service environment file, `/etc/default/alloy` on Debian and Ubuntu or `/etc/sysconfig/alloy` on RHEL.
+
+  ```bash copy
+  LOGIT_OTEL_API_KEY="<your-hosted-otel-api-key>"
+  ```
+
+  Check the file, then restart the service. The service needs read access to each log file.
+
+  ```bash copy
+  alloy validate /etc/alloy/config.alloy
+  sudo systemctl restart alloy
+  ```
+
+  `alloy validate` checks the syntax and component wiring. It makes no network connections.
+
+  ### Launch OpenSearch Dashboards to view your data
+
+  <LaunchVisualizer type="logs" />
+
+  ### How to diagnose no data in your stack
+
+  <DiagnoseNoData />
+</Steps>
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| HTTP 401 in the Alloy logs | Is the username exactly `{stackId}-otel`? Is the password the Hosted OpenTelemetry API key from the **Endpoints** page? Did you rotate the key and not update `LOGIT_OTEL_API_KEY`? |
+| Connection or TLS errors | Is the endpoint `https://{stackId}-otel.logit.io` with no port? Are you using `otelcol.exporter.otlphttp` and not the gRPC exporter? |
+| Logs arrive but traces or metrics do not | Does the stack have the APM or Metrics add-on? Hosted OpenTelemetry accepts these signals but stores them only with the add-on. |
+| Old log lines are missing | `tail_from_end = true` skips content that was already in the file when Alloy first read it. |
+
+## Related guides
+
+- [Hosted OpenTelemetry](/opentelemetry/hosted-opentelemetry) for the endpoint, credentials and limits.
+- [Migrate from Loki and Grafana Cloud](/log-management/migration/from-loki-grafana-cloud) to convert a Promtail or Grafana Agent configuration.
+- [OpenTelemetry Collector](/integrations/otel-collector) if you prefer the upstream Collector.

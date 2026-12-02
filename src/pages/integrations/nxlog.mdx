@@ -1,0 +1,165 @@
+---
+title: NXLog
+metaTitle: NXLog — Send Logs to Logit.io over Syslog TLS, TCP SSL or HTTPS JSON
+subTitle: Ship logs from NXLog over syslog TLS, TCP SSL or HTTPS JSON
+logo: syslog
+color: "#4a7ab8"
+description: Send logs from NXLog Agent or NXLog Community Edition to your Logit.io stack over syslog TLS, a TCP SSL JSON input or the HTTPS JSON API. Copy-paste NXLog configuration for each route.
+stackTypes: logs
+sslPortType: syslog-ssl
+tags: Logs, NXLog, Syslog, TLS, SSL, TCP, HTTPS, JSON, Windows, Linux
+---
+
+Use NXLog to collect log files and forward them to your Logit.io Logs stack. NXLog can send over three routes that map to existing Logit.io inputs: syslog over TLS to a Syslog SSL input, JSON over TLS to a TCP SSL input or JSON over HTTPS to the HTTPS JSON API.
+
+<Steps>
+  ## Logs
+
+  ### Install integration
+
+  <InstallIntegration/>
+
+  ### Choose a route
+
+  | Route | NXLog output module | Logit.io input |
+  | --- | --- | --- |
+  | Syslog TLS | `om_ssl` with `to_syslog_bsd()` | Syslog SSL input. Same transport as the [RSyslog](/integrations/syslog) and [Syslog-NG](/integrations/syslog-ng) pages. |
+  | TCP SSL | `om_ssl` with `to_json()` | [TCP SSL input](/log-management/ingestion-pipeline/adding-inputs/add-tcp-ssl-input). The example sends one JSON object per line. |
+  | HTTPS JSON | `om_http` with `to_json()` | [`/v2` endpoint](/integrations/http). One API key authenticates each request. |
+
+  The snippets are illustrative. Change the `im_file` input to your own log files. The directives come from the NXLog reference for [`om_ssl`](https://docs.nxlog.co/agent/current/om/ssl.html), [`om_http`](https://docs.nxlog.co/agent/current/om/http.html), [`xm_syslog`](https://docs.nxlog.co/agent/current/xm/syslog.html) and [`xm_json`](https://docs.nxlog.co/agent/current/xm/json.html). Check them against the edition and version of NXLog you run.
+
+  ### Download the Logit.io root certificate
+
+  The `om_ssl` examples validate the connection with the Logit.io root certificate, as the [RSyslog](/integrations/syslog) page does. Download it to the NXLog configuration directory. Change the path in `CAFile` if you save it elsewhere, for example on Windows.
+
+  ```bash copy
+  sudo curl -o /etc/nxlog/root.logit.io.crt https://cdn.logit.io/root.logit.io.crt
+  ```
+
+  ### Configure NXLog
+
+  Add the matching blocks to `nxlog.conf`.
+
+  <Tabs items={["Syslog TLS", "TCP SSL (JSON)", "HTTPS JSON (/v2)"]}>
+    <Tab>
+    The host and Syslog SSL port populate in the example when you sign in and select a stack. If the stack has no Syslog SSL input yet, [add one](/log-management/ingestion-pipeline/adding-inputs/add-syslog-ssl-input).
+
+    ```text copy filename="nxlog.conf" /@logstash.host/ /@logstash.sslPort/
+    <Extension syslog>
+        Module xm_syslog
+    </Extension>
+
+    <Input app_logs>
+        Module im_file
+        File   "/var/log/app/*.log"
+    </Input>
+
+    <Output logit_syslog>
+        Module         om_ssl
+        Host           @logstash.host:@logstash.sslPort
+        CAFile         /etc/nxlog/root.logit.io.crt
+        AllowUntrusted FALSE
+        Exec           $Message = $raw_event; to_syslog_bsd();
+    </Output>
+
+    <Route logs_to_logit>
+        Path app_logs => logit_syslog
+    </Route>
+    ```
+
+    `to_syslog_bsd()` writes BSD syslog, the format the RSyslog and Syslog-NG pages also send. `CAFile` points at the Logit.io root certificate, which you downloaded in the previous step. This is the certificate the [RSyslog](/integrations/syslog) page uses to validate the connection.
+    </Tab>
+    <Tab>
+    This route needs a TCP SSL input on your stack. Open **Logstash Inputs** for the stack to copy the TCP SSL host and port, or [add the input](/log-management/ingestion-pipeline/adding-inputs/add-tcp-ssl-input). Replace `<your-tcp-ssl-host>` and `<your-tcp-ssl-port>` with those values.
+
+    ```text copy filename="nxlog.conf"
+    <Extension json>
+        Module xm_json
+    </Extension>
+
+    <Input app_logs>
+        Module im_file
+        File   "/var/log/app/*.log"
+    </Input>
+
+    <Output logit_tcp_ssl>
+        Module         om_ssl
+        Host           <your-tcp-ssl-host>:<your-tcp-ssl-port>
+        CAFile         /etc/nxlog/root.logit.io.crt
+        AllowUntrusted FALSE
+        Exec           $message = $raw_event; to_json();
+    </Output>
+
+    <Route logs_to_logit>
+        Path app_logs => logit_tcp_ssl
+    </Route>
+    ```
+
+    `om_ssl` writes each event on its own line, and `to_json()` makes each line a JSON object. NXLog adds its own fields, such as `EventReceivedTime`, `SourceModuleName` and `SourceModuleType`, to the object.
+    </Tab>
+    <Tab>
+    The key and endpoint populate in the example when you sign in and select a stack. See [JSON via HTTP/S](/integrations/http) for limits, responses and retries.
+
+    ```text copy filename="nxlog.conf"
+    <Extension json>
+        Module xm_json
+    </Extension>
+
+    <Input app_logs>
+        Module im_file
+        File   "/var/log/app/*.log"
+    </Input>
+
+    <Output logit_https>
+        Module      om_http
+        URL         https://@logitApiEndpoint/v2
+        ContentType application/json
+        AddHeader   ApiKey: @apikey
+        Compression none
+        Exec        $message = $raw_event; to_json();
+    </Output>
+
+    <Route logs_to_logit>
+        Path app_logs => logit_https
+    </Route>
+    ```
+
+    The settings that matter:
+
+    - `Compression none` because the API rejects gzip-compressed bodies. NXLog's default follows the server's `Allow-Compression` response header, so set it explicitly.
+    - `ContentType application/json` matches the default for one event per request. `om_http` sends one event per `POST` unless you set `BatchMode`.
+    - `ApiKey` is the recommended credential header. Bearer authentication is unsupported.
+
+    The API accepts at most 1,000 events per request. The `om_http` reference lists `BatchMode` values such as `ndjson` and `jsonarray` but no directive that limits the number of events in a batch. Only enable batching if you have confirmed that batches stay at or below 1,000 events and under 9,800,000 bytes.
+    </Tab>
+  </Tabs>
+
+  ### Restart NXLog
+
+  Restart the NXLog service so it reads the new configuration, then check the NXLog log file for connection or syntax errors.
+
+  ```bash copy
+  sudo systemctl restart nxlog
+  ```
+
+  For HTTPS JSON, `om_http` treats HTTP 200, 201 and 202 as success. The API returns HTTP 202 when it has queued the event. NXLog retries other responses by default until they succeed.
+
+  ### Windows event logs
+
+  To ship Windows Event Log, use the [Winlogbeat integration](/integrations/winlogbeat). Hosted Logstash has routing and an ingest pipeline for Winlogbeat events. NXLog events arrive as the JSON or syslog that you send, and this page does not describe any built-in parsing for them.
+
+  ### Launch OpenSearch Dashboards to view your data
+
+  <LaunchVisualizer type="logs" />
+
+  ### How to diagnose no data in your stack
+
+  <DiagnoseNoData />
+</Steps>
+
+## Related guides
+
+- [RSyslog](/integrations/syslog) and [Syslog-NG](/integrations/syslog-ng) for other syslog over TLS senders.
+- [JSON via HTTP/S](/integrations/http) for limits, responses and retries.
+- [Add a TCP SSL input](/log-management/ingestion-pipeline/adding-inputs/add-tcp-ssl-input) and [Add a Syslog SSL input](/log-management/ingestion-pipeline/adding-inputs/add-syslog-ssl-input).
