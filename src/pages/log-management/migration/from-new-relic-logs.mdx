@@ -83,10 +83,10 @@ Keep your inputs, filters and match patterns, and replace only the New Relic out
 
 ### Fluentd
 
-Install `fluent-plugin-logit` as shown on the [Fluentd integration](/integrations/fluentd), then replace the New Relic `<match>` block with the `@type logit` output. Use the same tag pattern as the old block.
+Install `fluent-plugin-logit` as shown on the [Fluentd integration](/integrations/fluentd), then replace the New Relic `<match>` block with the `@type logit` output. Set `your.tag.pattern` to the tags you want to forward.
 
 ```fluent copy /@logs_id/ /@logstash.sslPort/
-<match>
+<match your.tag.pattern>
     @type logit
     stack_id @logs_id
     port @logstash.sslPort
