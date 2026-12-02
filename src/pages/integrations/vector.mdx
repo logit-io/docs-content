@@ -1,0 +1,139 @@
+---
+title: Vector
+metaTitle: Vector — Send Logs to Logit.io over HTTPS JSON, Splunk HEC or TCP SSL
+subTitle: Ship logs from Vector over HTTPS JSON, Splunk HEC or TCP SSL
+logo: https
+color: "#5b3cc4"
+description: Send logs from Vector to your Logit.io stack with the http sink to the HTTPS JSON API, the splunk_hec_logs sink or a TCP SSL socket sink. Copy-paste configuration for each route.
+stackTypes: logs
+sslPortType: tcp-ssl
+tags: Logs, Vector, HTTPS, JSON, NDJSON, TCP, SSL, Splunk, HEC, Observability Pipelines
+---
+
+Use Vector to collect logs from files, containers, syslog and other sources and send them to your Logit.io Logs stack. Vector can send over three routes today: the HTTPS JSON API, the Splunk HEC endpoint or a TCP SSL input. Start with HTTPS JSON unless you already use HEC or a TCP SSL input.
+
+<Steps>
+  ## Logs
+
+  ### Install integration
+
+  <InstallIntegration/>
+
+  ### Choose a route
+
+  | Route | Vector sink | Use it when |
+  | --- | --- | --- |
+  | [HTTPS JSON](/integrations/http) | `http` | You want the simplest setup. One API key authenticates the request. |
+  | [Splunk HEC](/integrations/splunk-hec) | `splunk_hec_logs` | You already send to Splunk. Change the endpoint and token, then turn compression and indexer acknowledgement off. |
+  | TCP SSL | `socket` | You prefer a persistent TLS connection to a Logstash TCP SSL input. |
+
+  All three snippets are illustrative. They assume a source or transform named `app_logs` already exists. Replace `inputs` with your own component ID. To read log files, add a [`file` source](https://vector.dev/docs/reference/configuration/sources/file/):
+
+  ```toml copy
+  [sources.app_logs]
+  type = "file"
+  include = ["/var/log/*.log"]
+  ```
+
+  ### Configure the sink
+
+  <Tabs items={["HTTPS JSON (/v2)", "Splunk HEC", "TCP SSL"]}>
+    <Tab>
+    Send newline-delimited JSON to the `/v2` endpoint. The key and endpoint populate in the example when you sign in and select a stack. [Vector HTTP sink reference](https://vector.dev/docs/reference/configuration/sinks/http/)
+
+    ```toml copy filename="vector.toml"
+    [sinks.logit_http]
+    type = "http"
+    inputs = ["app_logs"]
+    uri = "https://@logitApiEndpoint/v2"
+    method = "post"
+    compression = "none"
+    encoding.codec = "json"
+    framing.method = "newline_delimited"
+    batch.max_events = 1000
+    batch.max_bytes = 1000000
+    request.headers.ApiKey = "@apikey"
+    ```
+
+    The settings that matter:
+
+    - `compression = "none"` because the API rejects gzip-compressed bodies.
+    - `framing.method = "newline_delimited"` sends NDJSON with `Content-Type: application/x-ndjson`, which the API accepts.
+    - `batch.max_events = 1000` matches the API's limit of 1,000 events per request.
+    - `batch.max_bytes = 1000000` keeps each request about 1 MB. Vector's default batch size for the `http` sink is larger than the API's 9,800,000-byte limit, so set it explicitly.
+    - `ApiKey` is the recommended credential header. See [JSON via HTTP/S](/integrations/http) for the other methods and for limits, response codes and retries.
+
+    Events from a `file` source carry `file`, `host`, `message`, `source_type` and `timestamp` fields. Use a [`remap` transform](https://vector.dev/docs/reference/configuration/transforms/remap/) to add, rename or remove fields before the sink.
+    </Tab>
+    <Tab>
+    The same sink appears on the [Splunk HEC](/integrations/splunk-hec) page, where you can also read how events appear in OpenSearch and how to normalise them. Set the stack's API key as the token, send uncompressed bodies and keep indexer acknowledgement off. [Vector sink reference](https://vector.dev/docs/reference/configuration/sinks/splunk_hec_logs/)
+
+    ```toml copy filename="vector.toml"
+    [sinks.logit_hec]
+    type = "splunk_hec_logs"
+    inputs = ["app_logs"]
+    endpoint = "https://@logitApiEndpoint"
+    default_token = "@apikey"
+    endpoint_target = "event"
+    compression = "none"
+    encoding.codec = "json"
+    acknowledgements.indexer_acknowledgements_enabled = false
+    ```
+
+    Logit.io HEC does not support gzip, indexer acknowledgement, `/services/collector/ack` or `/services/collector/mint`.
+    </Tab>
+    <Tab>
+    This route needs a TCP SSL input on your stack. The host and port populate in the example when you sign in and select a stack. If the stack has no TCP SSL input yet, [add one](/log-management/ingestion-pipeline/adding-inputs/add-tcp-ssl-input). This example sends one JSON object per line, as the [Fluent Bit](/integrations/fluent-bit) and [Local Logstash](/integrations/logstash) pages do. [Vector socket sink reference](https://vector.dev/docs/reference/configuration/sinks/socket/)
+
+    ```toml copy filename="vector.toml" /@logstash.host/ /@logstash.sslPort/
+    [transforms.logit_shape]
+    type = "remap"
+    inputs = ["app_logs"]
+    source = '''
+    ."@timestamp" = del(.timestamp)
+    '''
+
+    [sinks.logit_tcp]
+    type = "socket"
+    inputs = ["logit_shape"]
+    mode = "tcp"
+    address = "@logstash.host:@logstash.sslPort"
+    encoding.codec = "json"
+    tls.enabled = true
+    ```
+
+    The `remap` transform renames Vector's `timestamp` field to `@timestamp`, the same convention as the Fluent Bit example. The `socket` sink writes one JSON object per line. Keep `tls.enabled = true`, because this is the SSL port.
+    </Tab>
+  </Tabs>
+
+  ### Validate and start Vector
+
+  Check the file without connecting to anything. `--no-environment` skips the health checks, so the command makes no network connections.
+
+  ```bash copy
+  vector validate --no-environment vector.toml
+  ```
+
+  Start Vector.
+
+  ```bash copy
+  vector --config vector.toml
+  ```
+
+  Vector batches events, so a log can take a few seconds to leave the host. For HTTPS JSON, HTTP 202 means the API has queued the events. They can take a short time to appear in OpenSearch.
+
+  ### Launch OpenSearch Dashboards to view your data
+
+  <LaunchVisualizer type="logs" />
+
+  ### How to diagnose no data in your stack
+
+  <DiagnoseNoData />
+</Steps>
+
+## Related guides
+
+- [JSON via HTTP/S](/integrations/http) for limits, responses and retries.
+- [Splunk HEC](/integrations/splunk-hec) for the HEC endpoint and event normalisation.
+- [Migrate from Datadog](/log-management/migration/from-datadog) to use Vector as a proxy for the Datadog Agent.
+- [Grafana Alloy](/integrations/grafana-alloy) and [OpenTelemetry Collector](/integrations/otel-collector) for OTLP-based collection.

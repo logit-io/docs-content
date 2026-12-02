@@ -1,0 +1,108 @@
+---
+title: Cribl Stream and Edge
+metaTitle: Cribl Stream and Cribl Edge — Send Logs to Logit.io via HEC or HTTPS JSON
+subTitle: Route logs from Cribl Stream or Cribl Edge to Logit.io
+logo: https
+color: "#f8793a"
+description: Send logs from Cribl Stream or Cribl Edge to your Logit.io stack with the Splunk HEC destination or the Webhook destination to the HTTPS JSON API. Gzip compression and indexer acknowledgement off.
+stackTypes: logs
+tags: Logs, Cribl, Cribl Stream, Cribl Edge, Splunk, HEC, HTTPS, JSON, NDJSON, Routing
+---
+
+Use Cribl Stream or Cribl Edge to route logs to your Logit.io Logs stack. Two Cribl destinations work today: the Splunk HEC destination, which sends to the Logit.io [Splunk HEC](/integrations/splunk-hec) endpoint, and the Webhook destination, which sends NDJSON to the [HTTPS JSON API](/integrations/http). Both authenticate with your stack's API key.
+
+<Callout type="info">
+Logit.io HEC and the HTTPS JSON API do not accept gzip-compressed bodies. Cribl turns **Compress** on by default in both destinations, so switch it off. Logit.io HEC also does not support indexer acknowledgement.
+</Callout>
+
+<Steps>
+  ## Logs
+
+  ### Install integration
+
+  <InstallIntegration/>
+
+  ### Check your key with curl
+
+  Send one event before you configure Cribl. HTTP 200 with `{"text":"Success","code":0}` means the API has queued it. The key and endpoint populate in the example when you sign in and select a stack.
+
+  ```bash copy
+  curl -i "https://@logitApiEndpoint/services/collector/event" \
+    -H "Authorization: Splunk @apikey" \
+    -H "Content-Type: application/json" \
+    --data-binary '{"event":{"id":"example-1","message":"Cribl connection test"}}'
+  ```
+
+  ### Configure the destination
+
+  In Cribl Stream, select a Worker Group, then open **Data > Destinations**. In Cribl Edge, open **More > Destinations**. Select **Add Destination** and choose one of the two types below. Cribl documents the same destination settings for Stream and Edge.
+
+  <Tabs items={["Splunk HEC", "Webhook (HTTPS JSON)"]}>
+    <Tab>
+    Choose **Splunk HEC**. [Cribl Splunk HEC destination reference](https://docs.cribl.io/stream/destinations-splunk-hec/)
+
+    | Setting | Value |
+    | --- | --- |
+    | **Output ID** | A name such as `logit` |
+    | **Load balancing** | Off |
+    | **Splunk HEC endpoint(s)** | `https://@logitApiEndpoint/services/collector/event` |
+    | **Authentication** | **Manual**, with your stack's API key (`@apikey`) as the **HEC Auth token**. Use **Secret** to keep the key in Cribl's secret store. |
+    | **Advanced Settings > Compress** | **Off** |
+    | **Advanced Settings > Body size limit (KB)** | `1024` to keep requests at about 1 MB |
+    | **Advanced Settings > Events-per-request limit** | `1000` (optional, matches the batch guideline) |
+    | **Advanced Settings > Honor Retry-After header** | On (under **Retries**) |
+
+    Use the event route, `/services/collector/event`. Do not enable indexer acknowledgement anywhere in the path. Logit.io HEC does not support it, `/services/collector/ack` or `/services/collector/mint`.
+
+    Select **Save**, then **Commit & Deploy**.
+
+    HEC enforces a 9,800,000-byte limit on the request body and on each event. It does not enforce an event count. See [Splunk HEC](/integrations/splunk-hec) for response codes, retries and how events appear in OpenSearch, including the optional Logstash filter that normalises envelopes.
+    </Tab>
+    <Tab>
+    Choose **Webhook**. [Cribl Webhook destination reference](https://docs.cribl.io/stream/destinations-webhook/)
+
+    | Setting | Value |
+    | --- | --- |
+    | **Output ID** | A name such as `logit-json` |
+    | **Load balancing** | Off |
+    | **Webhook URL** | `https://@logitApiEndpoint/v2` |
+    | **Method** | `POST` |
+    | **Format** | **NDJSON** |
+    | **Authentication** | **None** (the key goes in a header below) |
+    | **Advanced Settings > Compress** | **Off** |
+    | **Advanced Settings > Events-per-request limit** | `1000` (the API accepts at most 1,000 events per request) |
+    | **Advanced Settings > Body size limit (KB)** | `1024` |
+    | **Advanced Settings > Extra HTTP headers** | `ApiKey` = `@apikey` and `Content-Type` = `application/x-ndjson` |
+
+    Do not use Cribl's **Auth token** option. It sends a bearer token, and the API does not support Bearer authentication. Select **Save**, then **Commit & Deploy**.
+
+    The API returns HTTP 202 when it has queued a batch. A batch that exceeds 1,000 events returns HTTP 413 and is dropped by Cribl's default retry rules, so keep the events-per-request limit at 1,000 or lower. See [JSON via HTTP/S](/integrations/http) for limits, responses and retries.
+
+    Cribl sends the whole event as a JSON object. Check the shape with Cribl's **Preview** and use an **Eval** function before the destination to set a `message` field, for example from `_raw`.
+    </Tab>
+  </Tabs>
+
+  ### Route data to the destination
+
+  Connect your Source to the new destination with QuickConnect, or with a Route in Cribl Stream. See Cribl's documentation for the steps in your product. Use a Pipeline to drop, mask or reshape fields before the data leaves Cribl.
+
+  ### Retries and duplicates
+
+  Cribl retries 5xx responses and a few 4xx codes, and drops other 4xx responses by default. The Logit.io APIs return HTTP 503 with `Retry-After: 5` for a temporary fault. Turn on **Honor Retry-After header** so Cribl waits as asked.
+
+  An HTTP 503 partway through a batch can leave earlier events queued, so a retry can duplicate them. Add a stable, unique ID to each event and de-duplicate downstream.
+
+  ### Launch OpenSearch Dashboards to view your data
+
+  <LaunchVisualizer type="logs" />
+
+  ### How to diagnose no data in your stack
+
+  <DiagnoseNoData />
+</Steps>
+
+## Related guides
+
+- [Splunk HEC](/integrations/splunk-hec) for HEC limits, responses and event normalisation.
+- [JSON via HTTP/S](/integrations/http) for the HTTPS JSON API.
+- [Migrate from Splunk](/log-management/migration/from-splunk) to replace forwarders with Cribl, Vector or an OpenTelemetry-based collector.

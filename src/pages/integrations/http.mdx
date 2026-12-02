@@ -114,7 +114,7 @@ For managing stacks and alerts programmatically, see the [Developer API](/develo
 
   ### Sending many logs (batching)
 
-  Send JSON arrays or NDJSON to `/v2`. Split larger files into separate requests, each with at most 1,000 events and within the byte limit below. If you use a Splunk-compatible sender, you can use the [Splunk HEC endpoint](/integrations/splunk-hec).
+  Send JSON arrays or NDJSON to `/v2`. Split larger files into separate requests, each with at most 1,000 events and within the byte limit below. If you use a Splunk-compatible sender, you can use the [Splunk HEC endpoint](/integrations/splunk-hec). [Vector](/integrations/vector), [Cribl Stream and Edge](/integrations/cribl) and [NXLog](/integrations/nxlog) can also send to the `/v2` endpoint.
 
   If you added a `json_array` split filter to your Logstash pipeline for JSON arrays, you can remove it and the `LogType: json_array` header. The API now splits arrays into individual logs.
 

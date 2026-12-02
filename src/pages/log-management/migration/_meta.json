@@ -1,0 +1,6 @@
+{
+  "from-splunk": "From Splunk",
+  "from-datadog": "From Datadog",
+  "from-elastic": "From Elastic",
+  "from-loki-grafana-cloud": "From Loki and Grafana Cloud"
+}
