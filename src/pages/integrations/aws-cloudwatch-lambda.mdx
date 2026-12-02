@@ -66,12 +66,6 @@ export async function handler(input) {
         timestamp: new Date(logEvent.timestamp).toISOString(),
       });
       const eventBytes = Buffer.byteLength(event, "utf8");
-      if (eventBytes + 2 > maxBodyBytes) {
-        console.error(
-          "A CloudWatch log event exceeds the 9,800,000-byte limit for a JSON array request.",
-        );
-        return;
-      }
       const bytesToAdd = eventBytes + (batch.length === 0 ? 0 : 1); // Include the comma.
       if (batchBytes + bytesToAdd > maxBodyBytes) break;
 
