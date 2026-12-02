@@ -1,0 +1,27 @@
+name: Request docs submodule bump
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch bump-docs-content
+        # The token needs repository_dispatch access to logit-io/docs. Docs hourly and manual runs still work if it expires.
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "PRIVATE_REPO_TOKEN is missing. Configure it to dispatch to logit-io/docs." >&2
+            exit 1
+          fi
+          if ! gh api --hostname github.com --silent --method POST repos/logit-io/docs/dispatches -f event_type=bump-docs-content 2>/dev/null; then
+            echo "Dispatch failed. Check that PRIVATE_REPO_TOKEN can create a repository dispatch on logit-io/docs. The docs repo's hourly fallback runs independently." >&2
+            exit 1
+          fi
