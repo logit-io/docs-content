@@ -2,5 +2,11 @@
   "from-splunk": "From Splunk",
   "from-datadog": "From Datadog",
   "from-elastic": "From Elastic",
-  "from-loki-grafana-cloud": "From Loki and Grafana Cloud"
+  "from-loki-grafana-cloud": "From Loki and Grafana Cloud",
+  "from-logz-io": "From Logz.io",
+  "from-aws-cloudwatch-logs": "From AWS CloudWatch Logs",
+  "from-papertrail": "From Papertrail",
+  "from-loggly": "From Loggly",
+  "from-sumo-logic": "From Sumo Logic",
+  "from-new-relic-logs": "From New Relic Logs"
 }
