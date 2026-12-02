@@ -4,13 +4,13 @@ metaTitle: NXLog — Send Logs to Logit.io over Syslog TLS, TCP SSL or HTTPS JSO
 subTitle: Ship logs from NXLog over syslog TLS, TCP SSL or HTTPS JSON
 logo: syslog
 color: "#4a7ab8"
-description: Send logs from NXLog Agent or NXLog Community Edition to your Logit.io stack over syslog TLS, a TCP SSL JSON input or the HTTPS JSON API. Copy-paste NXLog configuration for each route.
+description: Send logs from NXLog Agent to your Logit.io stack over syslog TLS, a TCP SSL JSON input or the HTTPS JSON API. Copy-paste NXLog Agent configuration for each route.
 stackTypes: logs
 sslPortType: syslog-ssl
 tags: Logs, NXLog, Syslog, TLS, SSL, TCP, HTTPS, JSON, Windows, Linux
 ---
 
-Use NXLog to collect log files and forward them to your Logit.io Logs stack. NXLog can send over three routes that map to existing Logit.io inputs: syslog over TLS to a Syslog SSL input, JSON over TLS to a TCP SSL input or JSON over HTTPS to the HTTPS JSON API.
+Use NXLog Agent to collect log files and forward them to your Logit.io Logs stack. NXLog Agent can send over three routes that map to existing Logit.io inputs: syslog over TLS to a Syslog SSL input, JSON over TLS to a TCP SSL input or JSON over HTTPS to the HTTPS JSON API.
 
 <Steps>
   ## Logs
@@ -27,7 +27,7 @@ Use NXLog to collect log files and forward them to your Logit.io Logs stack. NXL
   | TCP SSL | `om_ssl` with `to_json()` | [TCP SSL input](/log-management/ingestion-pipeline/adding-inputs/add-tcp-ssl-input). The example sends one JSON object per line. |
   | HTTPS JSON | `om_http` with `to_json()` | [`/v2` endpoint](/integrations/http). One API key authenticates each request. |
 
-  The snippets are illustrative. Change the `im_file` input to your own log files. The directives come from the NXLog reference for [`om_ssl`](https://docs.nxlog.co/agent/current/om/ssl.html), [`om_http`](https://docs.nxlog.co/agent/current/om/http.html), [`xm_syslog`](https://docs.nxlog.co/agent/current/xm/syslog.html) and [`xm_json`](https://docs.nxlog.co/agent/current/xm/json.html). Check them against the edition and version of NXLog you run.
+  The snippets are for NXLog Agent, not NXLog Community Edition. Change the `im_file` input to your own log files. The directives come from the NXLog Agent reference for [`om_ssl`](https://docs.nxlog.co/agent/current/om/ssl.html), [`om_http`](https://docs.nxlog.co/agent/current/om/http.html), [`xm_syslog`](https://docs.nxlog.co/agent/current/xm/syslog.html) and [`xm_json`](https://docs.nxlog.co/agent/current/xm/json.html). Check them against the version of NXLog Agent you run. Community Edition uses a separate `Port` directive instead of `host:port` in `Host`, and its `om_http` module has no `Compression` or `AddHeader` directive.
 
   ### Download the Logit.io root certificate
 

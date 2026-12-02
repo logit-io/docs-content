@@ -88,7 +88,7 @@ Point the forwarders' output at [Cribl Stream](https://docs.cribl.io/stream/sour
 
 1. In OpenSearch Dashboards, open Discover and check that new events arrive. Object events appear under `event.<key>`. A text event stays a string in `event`.
 2. Compare daily counts for one source in Splunk and in Logit.io.
-3. Compare the fields you search and alert on. Add the optional normalising filter if you want `message` and `splunk.*` fields.
+3. Compare the fields you search and alert on. If you want `message` and `splunk.*` fields, add the optional [normalising filter](/integrations/splunk-hec#normalise-hec-events-with-logstash) and set `fields.logit_hec` to `normalise` in each HEC envelope. Without that field, the filter does nothing.
 4. Watch for duplicates. An HTTP 503 partway through a batch can leave earlier events queued, so a retry can duplicate them. Include a stable, unique ID in each event.
 5. Rebuild searches, dashboards and alerts, then switch your team over.
 
