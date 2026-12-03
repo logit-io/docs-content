@@ -68,9 +68,21 @@ Users assigned to this role can view all Dashboards as Read Only. Users with thi
 
 ### Grafana User Role
 
-Grafana users can access data using Grafana and create/edit/delete searches, visualisations and dashboards.
+Grafana users can access data using Grafana and create, edit, and delete searches, visualisations, and dashboards.
+
+On Infrastructure Metrics stacks, assign **Grafana User** when team members need full edit access in Grafana.
 
 ![Grafana User Role](@/images/help/account-access/grafana-user-role.png)
+
+### Grafana User - Read Only
+
+On Infrastructure Metrics stacks, **Grafana User - Read Only** gives team members view access to Grafana without edit rights.
+
+Users with this role can open dashboards and run queries in Explore. They cannot save dashboards, edit alerts, or change data sources.
+
+Assign either Grafana User or Grafana User - Read Only for a Metrics stack, not both. If both are selected, the user keeps the permissions from Grafana User.
+
+[Learn how to give a user Grafana Read Only access](/account-administration/account-access-users-teams/roles-access/grafana-user-read-only-access)
 
 ### OpenSearch Custom Role
 
