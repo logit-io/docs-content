@@ -1,12 +1,12 @@
 ---
 title: Grafana User Read Only Access
 metaTitle: Learn How to Grant Grafana User Read Only Access
-description: Learn how to give Metrics stack users read-only Grafana access with the Grafana User - Read Only team role
+description: Learn how to give Metrics or Logs stack users read-only Grafana access with the Grafana User - Read Only team role
 ---
 
-# How to give a user Grafana Read Only access to a Metrics stack
+# How to give a user Grafana Read Only access
 
-To grant **Grafana User - Read Only** access on an Infrastructure Metrics stack, create or edit a team and select that role for the stack. Based on your permissions you can view your teams via `Account Settings > Teams`. From here you can view existing teams and add new teams to your account.
+To grant Grafana read-only access, create or edit a team and select the Read Only Grafana role for the stack. Based on your permissions you can view your teams via `Account Settings > Teams`. From here you can view existing teams and add new teams to your account.
 
 ![Team Settings](@/images/help/account-access/team-settings.png)
 
@@ -14,12 +14,17 @@ To grant **Grafana User - Read Only** access on an Infrastructure Metrics stack,
 
 All Logit.io accounts have predefined teams for common scenarios. To add a dedicated read-only Grafana team, choose **Create a new team** and give it a suitable name, for example `Grafana Read Only`.
 
-Under the Stack Only Permission Roles section choose **Manage Roles** for the required Metrics stack and check **Grafana User - Read Only**. At the bottom of the screen choose the team members that need this access, then choose **Apply Changes**.
+Under the Stack Only Permission Roles section choose **Manage Roles** for the required stack and check:
+
+- **Grafana User - Read Only** on an Infrastructure Metrics stack
+- **Grafana User - Read Only (for Log Management)** on a Logs stack with Grafana enabled
+
+At the bottom of the screen choose the team members that need this access, then choose **Apply Changes**.
 
 ![Stack Only Permissions](@/images/help/account-access/stack-only-permissions.png)
 
 Users with this role can open Grafana dashboards and run queries in Explore. They cannot save dashboards, edit alerts, or change data sources.
 
-If a team member also has **Grafana User** on the same stack, they keep full edit access. Use separate teams when some users need edit access and others need read-only access.
+If a team member also has the full Grafana User role on the same stack, they keep full edit access. Use separate teams when some users need edit access and others need read-only access.
 
 For the full list of OpenSearch and Grafana team roles, see [Managing OpenSearch & Grafana Security Roles](/account-administration/account-access-users-teams/roles-access/managing-opensearch-grafana-security-roles).
