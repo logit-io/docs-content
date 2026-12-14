@@ -24,7 +24,7 @@ That tick does not show **Account Settings**, and it does not let them change th
 
 ## What each combination can do
 
-| You are | Manage Teams | Account Settings | Change roles on a team | OpenSearch (Kibana or OpenSearch Dashboards) |
+| You are | Manage Teams | Account Settings | Change roles on a team | OpenSearch Dashboards |
 | --- | --- | --- | --- | --- |
 | Member, and the team has no account role | No | No | No | Yes, for that team's stack roles |
 | Team Leader, and the team has no account role | Only the teams you lead | No | No | No |
@@ -35,7 +35,7 @@ That tick does not show **Account Settings**, and it does not let them change th
 
 Billing Administrator and Account Administrator apply whether you are a Member or a Team Leader of that team.
 
-In the dashboard, account roles and stack roles apply to both Members and Team Leaders. That includes Grafana and Jaeger. The Account Owner and anyone with Account Administrator can administer every stack in the dashboard. OpenSearch is the exception: only Members are synced, so a Team Leader needs **Member** ticked to sign in to Kibana or OpenSearch Dashboards.
+In the dashboard, account roles and stack roles apply to both Members and Team Leaders. That includes Grafana and Jaeger. The Account Owner and anyone with Account Administrator can administer every stack in the dashboard. OpenSearch is the exception: only Members are synced, so a Team Leader needs **Member** ticked to sign in to OpenSearch Dashboards.
 
 ## Specify levels of access for a team member
 
@@ -72,9 +72,9 @@ Choose **Create Team**, and give it a name such as Logs Users.
 
 Under **Stack Roles**, choose **Manage Roles** for the stack and tick one role:
 
-- **Kibana User** to open the logs and create, edit, and delete searches, visualisations, and dashboards. On an OpenSearch Dashboards stack the same role is labelled with OpenSearch Dashboards instead of Kibana.
-- **Kibana User - Read Only** to view the logs without changing dashboards.
-- **Kibana User - Dashboards Only** to open dashboards only.
+- **OpenSearch User** to open the logs and create, edit, and delete searches, visualisations, and dashboards.
+- **OpenSearch User Read Only** to view the logs without changing dashboards.
+- **OpenSearch User Dashboard Only** to open dashboards only.
 
 Leave **Logs Editor** and **Logs Administrator** unticked. Leave custom roles unticked unless those people should have them. A custom role on the team applies to everyone on it.
 
@@ -84,7 +84,7 @@ Leave **Logs Editor** and **Logs Administrator** unticked. Leave custom roles un
 
 Under **Team Members and Access Permissions**, tick **Member** for each person who should open the logs. Tick **Team Leader** for the person who should add and remove people on this team, and tick **Member** for them as well when they should open the logs. Choose **Apply Changes**.
 
-That person then sees **Manage Teams** for this team. They can add and remove people who are already on the account, and tick Member or Team Leader. They cannot change the roles. Their own access is the role ticked above, so on a Kibana User team they only get Kibana User.
+That person then sees **Manage Teams** for this team. They can add and remove people who are already on the account, and tick Member or Team Leader. They cannot change the roles. Their own access is the role ticked above, so on an OpenSearch User team they only get OpenSearch User.
 
 ![Team members and team leaders](@/images/help/account-access/team-members.png)
 
