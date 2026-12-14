@@ -10,6 +10,8 @@ Each person is a **Member**, a **Team Leader**, or both, on each team. Separatel
 
 If you are on more than one team, you get every row that applies to you. A Team Leader tick on its own never adds **Account Settings**.
 
+[Common setups](#common-setups) shows how to give most people logs access and keep stack settings to a smaller group.
+
 ## How a person gets Manage Teams
 
 **Manage Teams** appears in the left-hand menu for a person when **Team Leader** is ticked for them on at least one team.
@@ -59,6 +61,50 @@ The Account Owner, and anyone on a team with **Account Administrator**, changes 
 You cannot add or remove people on **Everyone**. You cannot delete **Everyone** or **Owners**. The Owners team does not show role checkboxes. Only the Account Owner can change who is in the Owners team.
 
 For what each stack role allows, see [Managing OpenSearch and Grafana security roles](/account-administration/account-access-users-teams/roles-access/managing-opensearch-grafana-security-roles).
+
+## Common setups
+
+An Account Owner or Account Administrator does these steps in **Manage Teams**. A Team Leader cannot change the roles. Once the teams exist, a Team Leader can add and remove people who are already on the account, on the teams they lead.
+
+A person on more than one team receives the access from each team.
+
+### Open the logs, with no stack settings
+
+Use this when people should launch logs and work in Kibana or OpenSearch Dashboards, and should not open stack settings, see API keys, or delete the stack.
+
+1. Choose **Create Team**. Leave the account roles unticked.
+2. For each Logs stack, open **Stack Roles** and tick one role:
+   - **Kibana User** to open the logs and create, edit, and delete searches, visualisations, and dashboards. On an OpenSearch Dashboards stack the same role is labelled with OpenSearch Dashboards instead of Kibana.
+   - **Kibana User - Read Only** to view the logs without changing dashboards.
+   - **Kibana User - Dashboards Only** to open dashboards only.
+3. Leave **Logs Editor** and **Logs Administrator** unticked. Leave custom roles unticked unless those people should have them. A custom role on the team applies to everyone on it.
+4. Tick **Member** for each person. Choose **Apply Changes**.
+
+[Read-only and dashboards-only access](/account-administration/account-access-users-teams/roles-access/opensearch-read-only-dashboard-only-access) shows the same steps with screenshots.
+
+### One person adds and removes those users
+
+On that team, tick **Team Leader** for that person. Tick **Member** as well when they should open the logs themselves.
+
+They see **Manage Teams** for this team. They can add and remove people, and tick Member or Team Leader. They cannot change the roles. Their own stack access is the role on this team. On a Kibana User team, that includes them.
+
+### A few people can change stack settings
+
+Keep the team above for everyone else. Add a second team for the people who should change settings.
+
+1. Choose **Create Team**.
+2. For each Logs stack, tick **Logs Editor**. **Logs Editor** opens stack settings and API keys. It can also rebuild the stack and restart Logstash. It cannot delete the stack or remove its data.
+3. Tick **Logs Administrator** on this team only when those people should be able to delete the stack or remove data. Leave it unticked otherwise.
+4. Tick **Member** for each person who should have this access. Include anyone who leads the other team and should still change settings. Tick **Team Leader** on this team only when they should add and remove people here as well.
+5. Choose **Apply Changes**.
+
+Leave **Logs Editor** and **Logs Administrator** off the team that everyone else is on. A person who only leads that team keeps that team's role. To change settings, they also need to be on the editor team.
+
+### Change settings, and do not delete the stack
+
+Put those people on a team with **Logs Editor**, and without **Logs Administrator**.
+
+**Logs Administrator** is the role that can delete the stack and remove data. Take it off any team whose members should not do that.
 
 ## Adding a team
 
