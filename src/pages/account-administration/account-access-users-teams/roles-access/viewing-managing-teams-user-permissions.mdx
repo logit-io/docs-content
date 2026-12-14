@@ -10,6 +10,16 @@ Each person is a **Member**, a **Team Leader**, or both, on each team. Separatel
 
 If you are on more than one team, you get every row that applies to you. A Team Leader tick on its own never adds **Account Settings**.
 
+## How a person gets Manage Teams
+
+**Manage Teams** appears in the left-hand menu for a person when **Team Leader** is ticked for them on at least one team.
+
+They must already be on the account. An Account Owner or Account Administrator invites them from **Manage Users**, then opens **Manage Teams** and opens the team. Under **Team Members and Access Permissions**, tick **Team Leader** next to that person's name and choose **Apply Changes**.
+
+The next time that person opens the dashboard, **Manage Teams** is in their left-hand menu. It lists only the teams where they are a Team Leader. On those teams they can add and remove people who are already on the account, and tick **Member** or **Team Leader** for them.
+
+That tick does not show **Account Settings**, and it does not let them change the team's account roles or stack roles. Tick **Member** as well if they should use the stacks in OpenSearch.
+
 ## What each combination can do
 
 | You are | Manage Teams | Account Settings | Change roles on a team | OpenSearch (Kibana or OpenSearch Dashboards) |
@@ -32,7 +42,7 @@ In the dashboard, account roles and stack roles apply to both Members and Team L
 ![Team members](@/images/help/account-access/team-members.png)
 
 - **Member** uses the team's stacks, and is synced to OpenSearch.
-- **Team Leader** can add and remove people on that team, and tick Member or Team Leader. This does not add Account Settings.
+- **Team Leader** puts **Manage Teams** in that person's left-hand menu, for this team only. They can add and remove people on the team, and tick Member or Team Leader. This does not add Account Settings.
 
 A Team Leader without Account Administrator cannot invite a new person. Inviting is **Manage Users**, which needs the Account Owner or Account Administrator.
 
