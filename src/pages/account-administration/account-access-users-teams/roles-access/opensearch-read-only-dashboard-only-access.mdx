@@ -6,26 +6,17 @@ description: Read Logit.io’s help article to learn how to grant Read Only or D
 
 # How to give a user OpenSearch Read Only or Dashboard Only access to a Stack
 
-To grant OpenSearch User Read Only or OpenSearch User Dashboard Only access to a 
-Stack you first need to create a team and configure the required role. Based on 
-your permissions you can view your teams via `Account Settings > Teams`. 
-From here you can view existing teams and add new teams to your account.
+To grant OpenSearch User Read Only or OpenSearch User Dashboard Only access, an Account Owner or Account Administrator opens **Manage Teams** and sets that stack role on a team. A Team Leader can add people to a team that already has the role, and cannot change the role. See [Viewing and managing teams and user permissions](/account-administration/account-access-users-teams/roles-access/viewing-managing-teams-user-permissions).
 
 ![Team Settings](@/images/help/account-access/team-settings.png)
 
 ### Adding a Read-Only or Dashboard-Only Team
 
-All Logit.io accounts have a number of predefined teams that you can use to manage 
-common scenarios, in this case, we want to add a new team, so choose 'Create a new team'. 
-Give the team a suitable name e.g. OpenSearch Read Only or Dashboard Only team.
+Choose **Create Team**, and give it a name such as OpenSearch Read Only.
 
-Under the Stack Only Permission Roles section choose Manage Roles for the required 
-Stack and check either OpenSearch User Read Only or OpenSearch User Dashboard 
-Only depending on your requirements. At the bottom of the screen choose the Team 
-members that need to be added to the team and choose Apply Changes once happy.
+Under **Stack Roles**, choose **Manage Roles** for the stack and tick **OpenSearch User Read Only** or **OpenSearch User Dashboard Only**. Under **Team Members and Access Permissions**, tick the people who need this access, then choose **Apply Changes**.
 
-**Tip!:** It's worth noting that if you configure a team to have multiple roles the 
-team will always be granted the role with the least permissions in OpenSearch security roles.
+If a person is in more than one of these OpenSearch roles, they keep the most permissive one. An administrator role wins over an editor role, and an editor role wins over read-only or dashboards only.
 
 ![Stack Only Permissions](@/images/help/account-access/stack-only-permissions.png)
 
