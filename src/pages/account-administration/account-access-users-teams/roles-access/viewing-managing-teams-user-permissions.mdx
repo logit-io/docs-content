@@ -10,7 +10,7 @@ Each person is a **Member**, a **Team Leader**, or both, on each team. Separatel
 
 If you are on more than one team, you get every row that applies to you. A Team Leader tick on its own never adds **Account Settings**.
 
-[Common setups](#common-setups) shows how to give most people logs access and keep stack settings to a smaller group.
+[Common setups](#common-setups) walks through adding a logs-only team, and a second team that can change stack settings.
 
 ## How a person gets Manage Teams
 
@@ -64,47 +64,41 @@ For what each stack role allows, see [Managing OpenSearch and Grafana security r
 
 ## Common setups
 
-An Account Owner or Account Administrator does these steps in **Manage Teams**. A Team Leader cannot change the roles. Once the teams exist, a Team Leader can add and remove people who are already on the account, on the teams they lead.
+An Account Owner or Account Administrator does this in **Manage Teams**. A Team Leader cannot change the roles. The steps match [read-only and dashboards-only access](/account-administration/account-access-users-teams/roles-access/opensearch-read-only-dashboard-only-access).
 
-A person on more than one team receives the access from each team.
+### Adding a team that can open logs only
 
-### Open the logs, with no stack settings
+Choose **Create Team**, and give it a name such as Logs Users.
 
-Use this when people should launch logs and work in Kibana or OpenSearch Dashboards, and should not open stack settings, see API keys, or delete the stack.
+Under **Stack Roles**, choose **Manage Roles** for the stack and tick one role:
 
-1. Choose **Create Team**. Leave the account roles unticked.
-2. For each Logs stack, open **Stack Roles** and tick one role:
-   - **Kibana User** to open the logs and create, edit, and delete searches, visualisations, and dashboards. On an OpenSearch Dashboards stack the same role is labelled with OpenSearch Dashboards instead of Kibana.
-   - **Kibana User - Read Only** to view the logs without changing dashboards.
-   - **Kibana User - Dashboards Only** to open dashboards only.
-3. Leave **Logs Editor** and **Logs Administrator** unticked. Leave custom roles unticked unless those people should have them. A custom role on the team applies to everyone on it.
-4. Tick **Member** for each person. Choose **Apply Changes**.
+- **Kibana User** to open the logs and create, edit, and delete searches, visualisations, and dashboards. On an OpenSearch Dashboards stack the same role is labelled with OpenSearch Dashboards instead of Kibana.
+- **Kibana User - Read Only** to view the logs without changing dashboards.
+- **Kibana User - Dashboards Only** to open dashboards only.
 
-[Read-only and dashboards-only access](/account-administration/account-access-users-teams/roles-access/opensearch-read-only-dashboard-only-access) shows the same steps with screenshots.
+Leave **Logs Editor** and **Logs Administrator** unticked. Leave custom roles unticked unless those people should have them. A custom role on the team applies to everyone on it.
 
-### One person adds and removes those users
+![Stack roles for a team](@/images/help/account-access/stack-only-permissions.png)
 
-On that team, tick **Team Leader** for that person. Tick **Member** as well when they should open the logs themselves.
+![Roles under Manage Roles](@/images/help/account-access/opensearch-stack-roles.png)
 
-They see **Manage Teams** for this team. They can add and remove people, and tick Member or Team Leader. They cannot change the roles. Their own stack access is the role on this team. On a Kibana User team, that includes them.
+Under **Team Members and Access Permissions**, tick **Member** for each person who should open the logs. Tick **Team Leader** for the person who should add and remove people on this team, and tick **Member** for them as well when they should open the logs. Choose **Apply Changes**.
 
-### A few people can change stack settings
+That person then sees **Manage Teams** for this team. They can add and remove people who are already on the account, and tick Member or Team Leader. They cannot change the roles. Their own access is the role ticked above, so on a Kibana User team they only get Kibana User.
 
-Keep the team above for everyone else. Add a second team for the people who should change settings.
+![Team members and team leaders](@/images/help/account-access/team-members.png)
 
-1. Choose **Create Team**.
-2. For each Logs stack, tick **Logs Editor**. **Logs Editor** opens stack settings and API keys. It can also rebuild the stack and restart Logstash. It cannot delete the stack or remove its data.
-3. Tick **Logs Administrator** on this team only when those people should be able to delete the stack or remove data. Leave it unticked otherwise.
-4. Tick **Member** for each person who should have this access. Include anyone who leads the other team and should still change settings. Tick **Team Leader** on this team only when they should add and remove people here as well.
-5. Choose **Apply Changes**.
+### Adding a team that can change stack settings
 
-Leave **Logs Editor** and **Logs Administrator** off the team that everyone else is on. A person who only leads that team keeps that team's role. To change settings, they also need to be on the editor team.
+Choose **Create Team**, and give it a name such as Logs Editors.
 
-### Change settings, and do not delete the stack
+Under **Stack Roles**, choose **Manage Roles** for the stack and tick **Logs Editor**. **Logs Editor** opens stack settings and API keys. It can also rebuild the stack and restart Logstash. It cannot delete the stack or remove its data.
 
-Put those people on a team with **Logs Editor**, and without **Logs Administrator**.
+Tick **Logs Administrator** on this team only when those people should delete the stack or remove data. Leave it unticked otherwise. **Logs Administrator** is the role that can do that.
 
-**Logs Administrator** is the role that can delete the stack and remove data. Take it off any team whose members should not do that.
+Under **Team Members and Access Permissions**, tick **Member** for each person who should change settings. Include the Team Leader of Logs Users when they should still change settings. Tick **Team Leader** on Logs Editors only when they should add and remove people on this team as well. Choose **Apply Changes**.
+
+Leave **Logs Editor** and **Logs Administrator** off Logs Users. A person who only leads Logs Users keeps that team's role. A person on both teams receives the access from each team.
 
 ## Adding a team
 
