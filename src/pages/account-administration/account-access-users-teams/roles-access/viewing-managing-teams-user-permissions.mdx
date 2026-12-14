@@ -1,58 +1,57 @@
 ---
 title: Manage Teams and User Permissions
 metaTitle: Learn How to Manage Teams and User Permissions
-description: What a Team Leader can change for each person, and which roles apply to the whole team
+description: What each combination of Member, Team Leader, and account role can see and change
 ---
 
 # Viewing and managing teams and user permissions
 
-Roles belong to the team. You do not pick a different stack role for each person. For each person you tick **Member**, **Team Leader**, or both.
+Each person is a **Member**, a **Team Leader**, or both, on each team. Separately, the team can have an account role. Stack roles belong to the team, not to one person.
 
-Open **Manage Teams** in the left-hand menu.
+If you are on more than one team, you get every row that applies to you. A Team Leader tick on its own never adds **Account Settings**.
 
-## Who sees Manage Teams and Account Settings
+## What each combination can do
 
-**Manage Teams** is shown to the Account Owner, to anyone on a team with **Account Administrator**, and to a Team Leader. The Account Owner and Account Administrator see every team. A Team Leader without Account Administrator sees only the teams they lead.
+| You are | Manage Teams | Account Settings | Change roles on a team | OpenSearch (Kibana or OpenSearch Dashboards) |
+| --- | --- | --- | --- | --- |
+| Member, and the team has no account role | No | No | No | Yes, for that team's stack roles |
+| Team Leader, and the team has no account role | Only the teams you lead | No | No | No |
+| Member and Team Leader, and the team has no account role | Only the teams you lead | No | No | Yes, for that team's stack roles |
+| On a team with Billing Administrator | Only if you are also a Team Leader, and then only the teams you lead | Yes. Payment and invoices | No | Only if you are a Member |
+| On a team with Account Administrator | Every team | Yes | Yes. Not on the Owners team | Only if you are a Member |
+| Account Owner | Every team | Yes | Yes, including who is in the Owners team | Only if you are a Member of a team |
 
-**Account Settings** is shown to the Account Owner, and to anyone on a team with **Account Administrator** or **Billing Administrator**. A Team Leader sees it when one of their teams has one of those roles. A Team Leader whose teams have no account role does not see it.
+Billing Administrator and Account Administrator apply whether you are a Member or a Team Leader of that team.
 
-**Billing Administrator** is enough for Account Settings, for payment and invoices. It does not show the role checkboxes. Those checkboxes are for the Account Owner and Account Administrator, and they are not shown on the Owners team.
+In the dashboard, account roles and stack roles apply to both Members and Team Leaders. That includes Grafana and Jaeger. The Account Owner and anyone with Account Administrator can administer every stack in the dashboard. OpenSearch is the exception: only Members are synced, so a Team Leader needs **Member** ticked to sign in to Kibana or OpenSearch Dashboards.
 
 ## Specify levels of access for a team member
 
-**Team Members and Access Permissions** is the only per-person choice. The list is people already on the account. A Team Leader without Account Administrator cannot invite someone new. Inviting is **Manage Users**, which needs the Account Owner or Account Administrator.
+**Team Members and Access Permissions** is the only choice you make for one person. The list is people already on the account.
 
 ![Team members](@/images/help/account-access/team-members.png)
 
-Tick one or both:
+- **Member** uses the team's stacks, and is synced to OpenSearch.
+- **Team Leader** can add and remove people on that team, and tick Member or Team Leader. This does not add Account Settings.
 
-- **Member.** They are included when the team is synced to OpenSearch.
-- **Team Leader.** They can add and remove people on this team, and choose Member or Team Leader for those people. Without Account Administrator they only see the teams they lead.
-
-Account roles and stack roles apply to both Members and Team Leaders in the dashboard. That includes Grafana and Jaeger when those roles are on the team. OpenSearch security roles, which sign people in to Kibana or OpenSearch Dashboards, are synced for Members only. Tick **Member** as well when a Team Leader should have that OpenSearch access.
+A Team Leader without Account Administrator cannot invite a new person. Inviting is **Manage Users**, which needs the Account Owner or Account Administrator.
 
 Choose **Apply Changes** to save.
 
-A Team Leader without Account Administrator does not see the account role or stack role checkboxes. That is separate from Account Settings. A Billing Administrator can see Account Settings and still not see those checkboxes.
-
-To give someone different stack access, add them to a team that already has those roles, or ask the Account Owner or an Account Administrator to change the team.
+To give someone different stack access, add them to a team that already has those roles.
 
 ## Who can change a team's roles
 
-The Account Owner, and anyone with **Account Administrator**, can change account roles and stack roles, create a team, and delete a team. They do this from **Manage Teams**, and they can open every team.
+The Account Owner, and anyone on a team with **Account Administrator**, changes account roles and stack roles from **Manage Teams**. They can open every team, create a team, and delete a team.
 
 ![Team roles](@/images/help/account-access/admin-settings.png)
 
-Account roles, such as Account Administrator or Billing Administrator, apply across the account. Stack roles apply to the stacks assigned to the team. Both apply to Members and Team Leaders in the dashboard. For what each stack role allows in OpenSearch and Grafana, see [Managing OpenSearch and Grafana security roles](/account-administration/account-access-users-teams/roles-access/managing-opensearch-grafana-security-roles).
+You cannot add or remove people on **Everyone**. You cannot delete **Everyone** or **Owners**. The Owners team does not show role checkboxes. Only the Account Owner can change who is in the Owners team.
+
+For what each stack role allows, see [Managing OpenSearch and Grafana security roles](/account-administration/account-access-users-teams/roles-access/managing-opensearch-grafana-security-roles).
 
 ## Adding a team
 
 The Account Owner and Account Administrators choose **Create Team** at the bottom of Manage Teams. Name the team, select its account roles and stack roles, then tick the people.
 
 Accounts include **Owners**, **Administrators**, **Billing** and **Everyone**. You can add further teams for a department or a level of access, such as read-only access to one stack.
-
-You cannot add or remove people on **Everyone**. You cannot delete **Everyone** or **Owners**.
-
-## Deleting a team
-
-Open the team from Manage Teams. **Delete** is at the bottom of the page for the Account Owner or an Account Administrator. Deleting a team cannot be undone. A Team Leader cannot delete a team unless they also have Account Administrator.
