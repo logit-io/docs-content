@@ -1,0 +1,22 @@
+---
+title: Grafana
+metaTitle: Learn the Grafana roles on a Metrics stack
+description: Metrics Administrator, Metrics Editor and the Grafana roles on the Metrics tab in Manage Roles.
+---
+
+# Grafana on a Metrics stack
+
+An Account Owner or Account Administrator sets these on the team. They apply to everyone on that team. A Team Leader cannot change them.
+
+Open **Manage Roles** and choose the **Metrics** tab.
+
+- **Metrics Administrator** can manage, resize or delete the metrics stack.
+- **Metrics Editor** can change stack settings.
+- **Grafana User (for Infrastructure Metrics)** can open metrics and create, edit and delete searches, visualisations and dashboards.
+- **Grafana User - Read Only** can open dashboards and run queries in **Explore**. They cannot save dashboards, edit alerts or change data sources.
+
+![Metrics Administrator, Metrics Editor and the Grafana roles on the Metrics tab](@/images/help/account-access/metrics-roles.png)
+
+If someone has both Grafana roles on the same stack, they keep full edit access. Ticking **Metrics Editor** or **Metrics Administrator** gives that access to everyone on the team. Use a [second team](/account-administration/account-access-users-teams/roles-access/viewing-managing-teams-user-permissions#common-setups) when only some people should change stack settings.
+
+[Give a team read-only access](/account-administration/account-access-users-teams/roles-access/grafana-user-read-only-access).

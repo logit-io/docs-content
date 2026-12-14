@@ -1,36 +1,117 @@
 ---
-title: Manage Teams and User Permissions
-metaDescription: Learn How to Manage Teams and User Permissions
-description: Learn how to manage teams, add new teams, assign user permissions as well as modify and delete team settings
+title: Manage teams
+metaTitle: Learn How to Manage Teams and User Permissions
+description: Let someone else manage who is on a team, and keep log access separate from stack settings.
 ---
 
 # Viewing and managing teams and user permissions
 
-Based on your account-level permissions you can view your teams via Account Settings > Team Settings. From here you can view existing teams and add new teams to your account. Using teams allows you to group related account users together and grant different roles for those users on the assigned Stacks.
+An Account Owner or Account Administrator creates the teams and sets the roles. They can then hand membership to someone else.
 
-This is especially helpful when users within an organisation might need access to a Stack associated with a specific department, e.g development, cybersecurity or operations.
+Stack roles apply to everyone on the team, Members and Team Leaders. You cannot give one person on a team a different stack role. If you tick **Logs Editor** on a team, everyone on that team can change stack settings. Use a second team when most people should only open logs.
 
-![Team Settings](@/images/help/account-access/team-settings.png)
+## Let someone else manage who is on a team
 
-### Adding a new team
+1. Create the teams and set their roles first. Use [a team that can open logs](#adding-a-team-that-can-open-logs-only) and, if you need it, [a team that can change stack settings](#adding-a-team-that-can-change-stack-settings).
+2. On the team they should manage, tick **Team Leader** next to their name. Tick **Member** as well if they need to sign in to OpenSearch Dashboards. **Team Leader** already includes the team's Grafana and Jaeger access.
+3. Choose **Apply Changes**.
 
-All Logit.io accounts have a number of predefined teams that you can use to manage common scenarios such as Administration or Billing. To add a new team choose 'Create Team' from the Team Settings screen.
+**Team Leader** adds **Manage Teams** for the teams they lead. They can add or remove people who are already on the account, and tick **Member** or **Team Leader** for them.
 
-![Admin Settings](@/images/help/account-access/admin-settings.png)
+They cannot invite someone new, change the team's roles, or open **Account Settings**. An Account Owner or Account Administrator [invites new people through **Manage Users**](/account-administration/account-access-users-teams/roles-access/inviting-users-to-your-account).
 
-<Callout type="info">
-  If using an Opendistro version 1.13 or greater of Logit.io ELK you can use Custom Roles 
-  to [manage granular access and index level permissions](/account-administration/account-access-users-teams/roles-access/managing-opensearch-grafana-security-roles).
-</Callout>
+If the person who leads the support team also needs stack settings, add them to the `Operations` team as well. The [example](#common-setups) uses Sam for this.
 
-Enter a short, memorable name for your team, select the required roles for each Stack that this team will be able to access. You can create multiple teams each with different permission levels for the Stacks you've specified giving you both flexibility and control.
+## Common setups
 
-### Specify Levels Of Access for a team member
+A support team needs to open logs. Sam leads that team and also needs to change stack settings, rotate API keys and restart Logstash. Alex only needs the logs.
 
-Once you have configured your team as required, under the section Team Members and Access Permissions, you can select the users that will be part of this team. A user can be either a 'Member' of the team or a 'Team Leader.' Members can access all of the Stacks assigned to this team based on the assigned roles, whereas Team Leader is a special role that allows the user to manage, add and remove members from a team but not view Stacks or access OpenSearch.
+One team cannot do both. A stack role applies to everyone on it, so ticking **Logs Editor** on Alex's team would let Alex change the stack too.
 
-![Team Members](@/images/help/account-access/team-members.png)
+There are two teams. The team names are `Support` and `Operations`. An Account Owner or Account Administrator creates both on the same stack and sets the roles. Sam can later [change who is on a team Sam leads](#specify-levels-of-access-for-a-team-member), and cannot change the roles.
 
-### Modifying and Deleting teams
+`Support` is Alex, Sam and the rest of the team. Tick **OpenSearch Dashboards/Kibana User**. Leave **Logs Editor** and **Logs Administrator** unticked. Tick **Member** for each of them, so they can sign in to OpenSearch Dashboards. They can open logs and create, edit and delete searches, visualisations and dashboards. They cannot open stack settings, use API keys or delete the stack. Tick **Team Leader** for Sam as well, so Sam can add and remove people on the `Support` team.
 
-By choosing an existing team you are able to update the team name and modify the roles, stacks and team members associated with that team. If the team is no longer required, choose 'Delete' at the bottom of the screen to permanently remove it. This feature should be used with caution as removing a team cannot be undone!
+`Operations` is only Sam. Tick **Logs Editor**, and tick **Member** for Sam. Sam can now open stack settings and API keys, rebuild the stack and restart Logstash. Alex is not on the `Operations` team, so Alex still cannot. Do not tick **Logs Administrator** unless everyone on the `Operations` team should be able to delete the stack or remove its data.
+
+| Person | Team names | What they can do |
+| --- | --- | --- |
+| Alex | `Support` | Open logs. Cannot change stack settings. |
+| Sam | `Support` as Team Leader and Member, and `Operations` | Open logs, manage who is on the `Support` team, and change stack settings. Cannot delete the stack. |
+
+Remove Sam from the `Operations` team and Sam can still manage the `Support` team, with no access to stack settings. Alex is unchanged.
+
+Check [Everyone](/account-administration/account-access-users-teams/roles-access/everyone) first. If **Everyone** already has **Logs Editor**, Alex has stack settings anyway, and so does anyone who joins the account later.
+
+### Adding a team that can open logs only
+
+1. Open **Manage Teams**, choose **Create Team** and set the team name to `Support`.
+2. Under **Stack Roles**, choose **Manage Roles** for the stack.
+3. Tick one OpenSearch role on the **Logs** tab.
+   - **OpenSearch Dashboards/Kibana User** lets people open logs and create, edit and delete searches, visualisations and dashboards. They cannot open stack settings, access API keys or delete the stack.
+   - **OpenSearch Dashboards/Kibana User - Read Only** lets people view logs without changing dashboards.
+   - **OpenSearch Dashboards/Kibana User - Dashboards Only** lets people view dashboards only.
+4. Leave account roles, **Logs Editor** and **Logs Administrator** unticked. Leave **OpenSearch Dashboards/Kibana Custom Roles Access** unticked unless everyone on this team needs the custom permissions.
+5. Under **Team Members and Access Permissions**, tick **Member** for each person who needs OpenSearch access.
+6. Tick **Team Leader** for the person who will add and remove people. Tick **Member** as well if they need to sign in to OpenSearch Dashboards.
+7. Choose **Apply Changes**.
+
+### Adding a team that can change stack settings
+
+1. In **Manage Teams**, choose **Create Team** and set the team name to `Operations`.
+2. Under **Stack Roles**, choose **Manage Roles** for the same stack.
+3. Tick **Logs Editor**. Editors can open stack settings and API keys, rebuild the stack and restart Logstash. They cannot delete the stack or remove its data.
+4. Tick **Logs Administrator** only if everyone on this team should be able to delete the stack or remove data.
+5. Under **Team Members and Access Permissions**, tick **Member** for each person who needs to change settings. Include the person who leads the `Support` team if they need to keep this access.
+6. Choose **Apply Changes**.
+
+Open **Manage Roles** and stay on the **Logs** tab. **Logs Editor** and **OpenSearch Dashboards/Kibana User** both show `stack_user`. Choose by the role name. **Logs Editor** is for stack settings. **Logs Administrator** can delete the stack.
+
+![Manage Roles on the Logs tab, including Logs Editor, Logs Administrator and the OpenSearch roles](@/images/help/account-access/opensearch-stack-roles.png)
+
+## What each combination can do
+
+In the dashboard, Members and Team Leaders get the same account and stack roles. This includes access to Grafana and Jaeger.
+
+OpenSearch only syncs Members. To sign in to OpenSearch Dashboards, a Team Leader also needs **Member** ticked on the team that grants access.
+
+Read all the rows that apply to you. The first three assume the team has no account role.
+
+| Your access | Manage Teams | Account Settings | Change team roles | OpenSearch Dashboards |
+| --- | --- | --- | --- | --- |
+| Member only | No | No | No | With the team's OpenSearch access |
+| Team Leader only | Teams you lead | No | No | No |
+| Member and Team Leader | Teams you lead | No | No | With the team's OpenSearch access |
+| Billing Administrator | Teams you lead, if any | Payment and invoices | No | Only as a Member with access |
+| Account Administrator | Every team | Yes | Yes | Only as a Member with access |
+| Account Owner | Every team | Yes | Yes | Only as a Member with access |
+
+An Account Administrator can open **Owners**, but only an Account Owner can change who belongs to it.
+
+## Specify levels of access for a team member
+
+1. Open **Manage Teams** and choose the team.
+2. Under **Team Members and Access Permissions**, tick or untick **Member** and **Team Leader** next to the person's name. To take them off the team, choose **Remove**.
+3. Choose **Apply Changes**.
+
+![Member and Team Leader checkboxes](@/images/help/account-access/team-members.png)
+
+## Who can change a team's roles
+
+The Account Owner and anyone on a team with **Account Administrator** can open every team, create and delete teams, and change account and stack roles. They can also administer every stack in the dashboard.
+
+1. In **Manage Teams**, open the team.
+2. Choose which roles to change.
+   - For account access, tick or untick **Account Administrator** or **Billing Administrator**. **Billing Administrator** opens **Account Settings** for payments and invoices without granting permission to change roles.
+   - For stack access, go to **Stack Roles** and choose **Manage Roles** for the stack. Tick or untick the [OpenSearch](/account-administration/account-access-users-teams/roles-access/opensearch-roles), [Grafana on a Logs stack](/account-administration/account-access-users-teams/roles-access/grafana-roles), [Grafana on a Metrics stack](/account-administration/account-access-users-teams/roles-access/metrics-roles) or [Jaeger](/account-administration/account-access-users-teams/roles-access/apm-roles) roles the team needs.
+3. Choose **Apply Changes**.
+
+![Account Administrator and Billing Administrator on the Administrators team](@/images/help/account-access/admin-settings.png)
+
+## Adding a team
+
+Accounts include **Owners**, **Administrators**, **Billing** and **Everyone**. To add another team, choose **Create Team** at the bottom of **Manage Teams** and follow one of the [common setups](#common-setups).
+
+- **Owners** has no role checkboxes. To [transfer ownership](/account-administration/account-access-users-teams/roles-access/transferring-your-account), change its membership.
+- [Everyone](/account-administration/account-access-users-teams/roles-access/everyone) is the list of people on the account. You cannot add or remove people there, or delete the team.
+- You cannot delete **Owners**.

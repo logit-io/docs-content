@@ -1,51 +1,51 @@
 ---
-title: OpenSearch Custom Role For Granular Access
+title: Custom roles
 metaTitle: Learn About OpenSearch Custom Role for Granular Access
-description: OpenSearch Custom Role allows you to decide very granular permissions directly. Learn how to use OpenSearch Security to manage granular access to your Stack.
+description: Assign a custom role to a team, create a role in OpenSearch Security and check or remove user mappings.
 ---
 
-# Using the OpenSearch Custom Role to manage granular access to your Stack
+# Give a team a custom OpenSearch role
 
-### Using the OpenSearch Custom Role
+1. Open **Manage Teams**, choose **Create Team** and name the team, for example `Payments Logs`.
+2. Under **Stack Roles**, choose **Manage Roles** for the stack.
+3. Under **OpenSearch Dashboards/Kibana Custom Roles Access**, select the OpenSearch roles the team needs. If a role is missing, choose **Re-Sync Roles** or [create a role](#adding-a-new-opensearch-role).
+4. Under **Team Members and Access Permissions**, tick **Member** for each person who needs access.
+5. Choose **Apply Changes**.
 
-Adding a user to a team that has 
-the [OpenSearch Custom Role selected](/account-administration/account-access-users-teams/roles-access/specific-index-access-opensearch), 
-gives you the flexibility to decide very granular permissions directly using the OpenSearch Security roles.
+The custom roles apply to each person with **Member** ticked. An Account Owner or Account Administrator sets them. A Team Leader cannot change roles. [How to hand membership to someone else](/account-administration/account-access-users-teams/roles-access/viewing-managing-teams-user-permissions#let-someone-else-manage-who-is-on-a-team).
 
-<Callout type="info">
-  You can manage Kibana Custom Roles directly from the Logit.io Teams Dashboard 
-  and only need to manage roles using OpenSearch Security Roles directly 
-  if you have a specific granular use case.
-</Callout>
+## Adding a new OpenSearch role
 
-### Managing Security Roles directly in OpenSearch
+1. Choose **Create Custom Role**, then open **Security** and choose **Roles**.
+2. To start from an existing role, select it and choose **Actions** then **Duplicate**. Give the copy a new name.
+3. Review the copy's index and tenant permissions. Remove any access the team does not need. For example, you can [limit access to specific indexes](/account-administration/account-access-users-teams/roles-access/specific-index-access-opensearch).
+4. Save the role. Return to **Manage Roles** and choose **Re-Sync Roles** to select it.
 
-Launch OpenSearch Dashboards and from the left menu choose Security > Roles and choose the required Role for example stack_user_ro. Choose the Mapped Users tab and Manage Mapping.
+For **Discover** to work, most custom roles also need read access to `.kibana`, `.kibana-6` and `.kibana_*`.
 
-Paste the Logit.io User Id into the Users input box. You can find the Logit.io User Id by choosing profile in the left menu of the platform dashboard.
+## Managing security roles directly in OpenSearch
 
-![Map User](@/images/help/account-access/map-user.png)
+For routine changes, manage the team in Logit.io. Use OpenSearch Security to check or change a direct mapping between a Logit.io user ID and an OpenSearch role.
 
-Choose Map to add the user to the Kibana Role. You can add multiple users at the same time using this method.
+### Viewing which roles a user currently has assigned
 
-### Viewing which Roles a User currently has assigned
+1. Ask the person to copy their Logit.io user ID from **Profile** in the dashboard.
+2. In OpenSearch Dashboards, open **Security** and choose **Roles**.
+3. Under **Internal users**, select their ID to list the roles mapped to them.
 
-In OpenSearch from the left menu choose Security > Roles. Choose from the Internal Users dropdown the required users Logit.io Id.
+![Filter OpenSearch roles by user ID under Internal users](@/images/help/account-access/roles.png)
 
-The Roles that the selected user(s) are mapped to are then displayed in the list.
+If the person has wider access than expected, check [which OpenSearch role applies](/account-administration/account-access-users-teams/roles-access/opensearch-roles#which-opensearch-role-applies).
 
-![Roles](@/images/help/account-access/roles.png)
+### Add a direct mapping
 
-### Adding a new OpenSearch Role
+1. In **Security**, choose **Roles** and open the role.
+2. Choose **Mapped Users**, then **Manage Mapping**.
+3. Paste the Logit.io user ID into **Users**. You can add several IDs at once.
+4. Choose **Map**.
 
-If you need to create a new role to save time you can duplicate an existing role, for example, the stack_user role and choose Actions > Duplicate. This allows you to then edit the duplicated role and just modify index and tenant permissions where needed.
+![Logit.io user ID in the Users field and the Map button](@/images/help/account-access/map-user.png)
 
-<Callout type="info">
-  In most cases, any new roles will need to have read access to the following 
-  indexes to allow the OpenSearch Discover view to work as expected: `.kibana` `.kibana-6` `.kibana\_\*`
-</Callout>
+### Removing a user from a specific OpenSearch role
 
-### Removing a User from a specific OpenSearch Role
-
-To remove a user's Logit.io Id from OpenSearch Security choose the required Role and select the Mapped Users tab. Select the user that you need to remove and choose Delete Mapping. 
-The User no longer has permission to access the selected Role.
+Open the role, choose **Mapped Users**, select the user and choose **Delete Mapping**. If a team also grants this access, check the person's membership in **Manage Teams**.

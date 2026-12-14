@@ -1,0 +1,22 @@
+---
+title: Jaeger
+metaTitle: Learn the Jaeger roles on an APM stack
+description: APM Administrator, APM Editor and the Jaeger roles on the APM tab in Manage Roles.
+---
+
+# Jaeger on an APM stack
+
+An Account Owner or Account Administrator sets these on the team. They apply to everyone on that team. A Team Leader cannot change them.
+
+Open **Manage Roles** and choose the **APM** tab. APM uses Jaeger, not Grafana.
+
+- **APM Administrator** can manage, resize or delete the APM stack.
+- **APM Editor** can change stack settings.
+- **Jaeger User** can open traces and create, edit and delete searches, visualisations and dashboards.
+- **Jaeger User - Read Only** can view Jaeger. They cannot change dashboards.
+
+![APM Administrator, APM Editor and the Jaeger roles on the APM tab](@/images/help/account-access/apm-roles.png)
+
+If someone has both Jaeger roles on the same stack, they keep full edit access. Ticking **APM Editor** or **APM Administrator** gives that access to everyone on the team. Use a [second team](/account-administration/account-access-users-teams/roles-access/viewing-managing-teams-user-permissions#common-setups) when only some people should change stack settings.
+
+[Give a team read-only access](/account-administration/account-access-users-teams/roles-access/grafana-user-read-only-access).
