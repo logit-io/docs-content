@@ -6,36 +6,48 @@ description: What a Team Leader can change for each person, and which roles appl
 
 # Viewing and managing teams and user permissions
 
-A person gets stack access by being a **Member** of a team. The team's account roles and stack roles then apply to every Member of that team. You do not pick a different stack role for each person.
+Roles belong to the team. You do not pick a different stack role for each person. For each person you tick **Member**, **Team Leader**, or both.
 
-Open **Manage Teams** in the left-hand menu. The page heading is **Manage Account**, and **Teams** is the item in that menu. The gear beside Manage Account is the heading for that menu. It is not Account Settings.
+Open **Manage Teams** in the left-hand menu.
 
-**Account Settings** is a separate item in the left-hand menu. The Account Owner, Account Administrators and Billing Administrators see it. A Team Leader does not.
+## Who sees Manage Teams and Account Settings
+
+**Manage Teams** is shown to the Account Owner, to anyone on a team with **Account Administrator**, and to a Team Leader. The Account Owner and Account Administrator see every team. A Team Leader without Account Administrator sees only the teams they lead.
+
+**Account Settings** is shown to the Account Owner, and to anyone on a team with **Account Administrator** or **Billing Administrator**. A Team Leader sees it when one of their teams has one of those roles. A Team Leader whose teams have no account role does not see it.
+
+**Billing Administrator** is enough for Account Settings, for payment and invoices. It does not show the role checkboxes. Those checkboxes are for the Account Owner and Account Administrator, and they are not shown on the Owners team.
 
 ## Specify levels of access for a team member
 
-On the team page, **Team Members and Access Permissions** is the only choice you make per person. Tick one or both:
+**Team Members and Access Permissions** is the only per-person choice. The list is people already on the account. A Team Leader without Account Administrator cannot invite someone new. Inviting is **Manage Users**, which needs the Account Owner or Account Administrator.
 
-- **Member.** They can use the stacks assigned to this team, with this team's stack roles. That includes OpenSearch, Grafana and Jaeger when those roles are enabled on the team.
-- **Team Leader.** They can add and remove people on this team, and choose Member or Team Leader for those people. Tick **Member** as well if they should also use the stacks. A Team Leader who is not a Member does not get that stack access.
+![Team members](@/images/help/account-access/team-members.png)
+
+Tick one or both:
+
+- **Member.** They are included when the team is synced to OpenSearch.
+- **Team Leader.** They can add and remove people on this team, and choose Member or Team Leader for those people. Without Account Administrator they only see the teams they lead.
+
+Account roles and stack roles apply to both Members and Team Leaders in the dashboard. That includes Grafana and Jaeger when those roles are on the team. OpenSearch security roles, which sign people in to Kibana or OpenSearch Dashboards, are synced for Members only. Tick **Member** as well when a Team Leader should have that OpenSearch access.
 
 Choose **Apply Changes** to save.
 
-Those two ticks do not change the team's roles. Logs Administrator, Kibana User, Grafana User, Account Administrator and the other roles belong to the team. A Team Leader does not see those checkboxes, which is why there is no Account Settings item in their menu.
+A Team Leader without Account Administrator does not see the account role or stack role checkboxes. That is separate from Account Settings. A Billing Administrator can see Account Settings and still not see those checkboxes.
 
-To give someone different stack access, add them to a team that already has those roles. An Account Owner or Account Administrator can also change the roles on the team, or add the Account Administrator role to a team this person is in.
+To give someone different stack access, add them to a team that already has those roles, or ask the Account Owner or an Account Administrator to change the team.
 
 ## Who can change a team's roles
 
-Only an Account Owner or Account Administrator can change account roles and stack roles, create a team, or delete a team. They do this from **Manage Teams**.
+The Account Owner, and anyone with **Account Administrator**, can change account roles and stack roles, create a team, and delete a team. They do this from **Manage Teams**, and they can open every team.
 
-Account roles, such as Account Administrator or Billing Administrator, apply across the account for Members of that team. Stack roles apply to the stacks assigned to the team. For what each stack role allows, see [Managing OpenSearch and Grafana security roles](/account-administration/account-access-users-teams/roles-access/managing-opensearch-grafana-security-roles).
+![Team roles](@/images/help/account-access/admin-settings.png)
 
-A Billing Administrator sees Account Settings for payment and invoices. They only see Manage Teams if they are also a Team Leader.
+Account roles, such as Account Administrator or Billing Administrator, apply across the account. Stack roles apply to the stacks assigned to the team. Both apply to Members and Team Leaders in the dashboard. For what each stack role allows in OpenSearch and Grafana, see [Managing OpenSearch and Grafana security roles](/account-administration/account-access-users-teams/roles-access/managing-opensearch-grafana-security-roles).
 
 ## Adding a team
 
-Account Owners and Account Administrators choose **Create Team** at the bottom of Manage Teams. Name the team, select its account roles and stack roles, then add people.
+The Account Owner and Account Administrators choose **Create Team** at the bottom of Manage Teams. Name the team, select its account roles and stack roles, then tick the people.
 
 Accounts include **Owners**, **Administrators**, **Billing** and **Everyone**. You can add further teams for a department or a level of access, such as read-only access to one stack.
 
@@ -43,4 +55,4 @@ You cannot add or remove people on **Everyone**. You cannot delete **Everyone** 
 
 ## Deleting a team
 
-Open the team from Manage Teams. **Delete** is at the bottom of the page for an Account Owner or Account Administrator. Deleting a team cannot be undone. A Team Leader cannot delete a team.
+Open the team from Manage Teams. **Delete** is at the bottom of the page for the Account Owner or an Account Administrator. Deleting a team cannot be undone. A Team Leader cannot delete a team unless they also have Account Administrator.

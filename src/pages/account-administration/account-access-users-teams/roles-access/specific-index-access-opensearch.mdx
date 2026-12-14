@@ -11,7 +11,7 @@ team and configure the required OpenSearch Custom Role. This is a special role
 that gives you the flexibility to manage the users within this team by choosing 
 from any available Security Roles for your Stack.
 
-An Account Owner or Account Administrator does this in **Manage Teams**. A Team Leader can add people to a team that already has the custom role, and cannot change the role. See [Viewing and managing teams and user permissions](/account-administration/account-access-users-teams/roles-access/viewing-managing-teams-user-permissions).
+The Account Owner or an Account Administrator does this in **Manage Teams**. A Team Leader can add people who are already on the account to a team they lead. Changing the role needs Account Administrator, or the Account Owner. See [Viewing and managing teams and user permissions](/account-administration/account-access-users-teams/roles-access/viewing-managing-teams-user-permissions).
 
 ### Adding an OpenSearch Custom Role Team
 
@@ -34,8 +34,7 @@ Under Team Members and Access Permissions, you can choose which team members bel
 
 ![Team Access Permissions](@/images/help/account-access/team-access.png)
 
-Team members added to an OpenSearch Custom Role team here will automatically be 
-added to the relevant role in OpenSearch Security as shown below.
+Members added here are synced to that custom role in OpenSearch, unless they also have Logs Administrator. Logs Administrator wins, and the custom role is not applied.
 
 ![Roles](@/images/help/account-access/roles(2).png)
 

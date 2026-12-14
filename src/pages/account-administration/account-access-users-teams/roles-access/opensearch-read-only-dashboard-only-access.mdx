@@ -6,7 +6,7 @@ description: Read Logit.io’s help article to learn how to grant Read Only or D
 
 # How to give a user OpenSearch Read Only or Dashboard Only access to a Stack
 
-To grant OpenSearch User Read Only or OpenSearch User Dashboard Only access, an Account Owner or Account Administrator opens **Manage Teams** and sets that stack role on a team. A Team Leader can add people to a team that already has the role, and cannot change the role. See [Viewing and managing teams and user permissions](/account-administration/account-access-users-teams/roles-access/viewing-managing-teams-user-permissions).
+To grant read-only or dashboards-only access, the Account Owner or an Account Administrator opens **Manage Teams** and sets that stack role on a team. On a Kibana stack the roles are **Kibana User - Read Only** and **Kibana User - Dashboards Only**. A Team Leader can add people who are already on the account to a team they lead. Changing the role needs Account Administrator, or the Account Owner. See [Viewing and managing teams and user permissions](/account-administration/account-access-users-teams/roles-access/viewing-managing-teams-user-permissions).
 
 ![Team Settings](@/images/help/account-access/team-settings.png)
 
@@ -14,16 +14,14 @@ To grant OpenSearch User Read Only or OpenSearch User Dashboard Only access, an 
 
 Choose **Create Team**, and give it a name such as OpenSearch Read Only.
 
-Under **Stack Roles**, choose **Manage Roles** for the stack and tick **OpenSearch User Read Only** or **OpenSearch User Dashboard Only**. Under **Team Members and Access Permissions**, tick the people who need this access, then choose **Apply Changes**.
+Under **Stack Roles**, choose **Manage Roles** for the stack and tick **Kibana User - Read Only** or **Kibana User - Dashboards Only**. Under **Team Members and Access Permissions**, tick **Member** for each person who needs this OpenSearch access, then choose **Apply Changes**.
 
-If a person is in more than one of these OpenSearch roles, they keep the most permissive one. An administrator role wins over an editor role, and an editor role wins over read-only or dashboards only.
+OpenSearch keeps one built-in role per person. **Logs Administrator** wins over custom roles and over every other built-in role. Without Logs Administrator, custom roles replace the built-in roles, and a person can have more than one custom role. Without a custom role, the broader built-in role is kept: an editor role over **Kibana User - Read Only**, and **Kibana User - Read Only** over **Kibana User - Dashboards Only**.
 
 ![Stack Only Permissions](@/images/help/account-access/stack-only-permissions.png)
 
 ![OpenSearch Stack Roles](@/images/help/account-access/opensearch-stack-roles.png)
 
-When you choose to add or update a team, the users in the team are automatically 
-synchronised and mapped to the relevant OpenSearch Security Roles. You can view the 
-OpenSearch security Roles by launching OpenSearch dashboards and choosing `Security > Roles`.
+When you add or update a team, Members are synchronised to the OpenSearch security roles. You can view those roles by launching OpenSearch Dashboards and choosing `Security > Roles`.
 
 ![Roles](@/images/help/account-access/roles(1).png)

@@ -10,13 +10,13 @@ description: Learn how to manage and secure read-only, dashboard-only and index-
 
 OpenSearch Security Roles gives you more granular control of user access to your Stacks. Roles allow you to specify cluster permissions, index permissions, document and field-level security. By mapping users to roles, users gain access based on those permissions.
 
-These are stack roles. An Account Owner or Account Administrator sets them on a team under **Stack Roles** in **Manage Teams**. The dashboard shows the product in the name, for example **Logs Administrator (stack_admin)** or **Kibana User (stack_user)**. A Team Leader can add people to a team that already has the role, and cannot change the role. See [Viewing and managing teams and user permissions](/account-administration/account-access-users-teams/roles-access/viewing-managing-teams-user-permissions).
+These are stack roles. The Account Owner or an Account Administrator sets them on a team under **Stack Roles** in **Manage Teams**. On a Logs stack the dashboard shows names such as **Logs Administrator (stack_admin)**, **Kibana User (stack_user)**, **Kibana User - Read Only** and **Kibana User - Dashboards Only**. A Team Leader can add people who are already on the account to a team they lead. Changing the role needs Account Administrator, or the Account Owner. See [Viewing and managing teams and user permissions](/account-administration/account-access-users-teams/roles-access/viewing-managing-teams-user-permissions).
 
 ![Team Settings](@/images/help/account-access/team-settings.png)
 
 ![OpenSearch Stack Roles](@/images/help/account-access/opensearch-stack-roles.png)
 
-When you add or update a team the roles are automatically synchronised to OpenSearch Security for you, removing the need for the manual mapping of users to roles in OpenSearch. You can read more details below about what permissions each predefined role grants to members of that team.
+When you add or update a team, Members are synchronised to OpenSearch Security. Team Leaders are included in that sync only when Member is also ticked. You can read more details below about what each predefined role grants.
 
 <Callout type="info">
 When **[OpenSearch API (user credentials)](/opensearch-api/user-credentials)** is enabled on a stack (Business / Custom), these Teams OpenSearch roles also apply to requests on `{stack-id}-es-user.logit.io`. Stack API key access on `{stack-id}-es.logit.io` is unchanged and is not limited by Teams roles.
@@ -40,25 +40,23 @@ OpenSearch Role name: stack_user
 
 Users assigned to this role have access to all aspects of the OpenSearch UI. Users with this role can make changes to visualisations, dashboards, and other OpenSearch objects.
 
-### OpenSearch User Read Only
+### Kibana User - Read Only
 
 OpenSearch Role name: stack_user_ro
 
-Users assigned this role have Read-Only access to all aspects of the OpenSearch UI.
-
-Users with this role cannot make any changes to visualisations, dashboards, and other OpenSearch objects.
+In Manage Teams this is **Kibana User - Read Only** on a Kibana stack. Users with this role have read-only access to the OpenSearch UI. They cannot change visualisations, dashboards, or other saved objects.
 
 <Callout type="info">
-  In order to add someone to the stack_user_ro role you would need to remove them from the `stack_user` role.
+  OpenSearch keeps one built-in role per person. Logs Administrator (stack_admin) wins over custom roles and over every other built-in role. Without Logs Administrator, custom roles replace the built-in roles, and a person can have more than one custom role. Without a custom role, the broader built-in role is kept.
 </Callout>
 
 [Learn how to give a user Read Only OpenSearch access](/account-administration/account-access-users-teams/roles-access/opensearch-read-only-dashboard-only-access)
 
-### OpenSearch User Dashboard Only
+### Kibana User - Dashboards Only
 
 OpenSearch Role name: stack_dashboard_only
 
-Users assigned to this role can view all Dashboards as Read Only. Users with this role cannot make any changes to visualisations, dashboards, and other OpenSearch objects.
+In Manage Teams this is **Kibana User - Dashboards Only**. Users with this role can view dashboards as read only. They cannot change visualisations, dashboards, or other saved objects.
 
 [Learn how to give a user Dashboard Only OpenSearch access](/account-administration/account-access-users-teams/roles-access/opensearch-read-only-dashboard-only-access)
 
