@@ -1,0 +1,24 @@
+---
+title: Grafana
+metaTitle: Learn the Grafana roles on a Logs stack
+description: Grafana User and Grafana User - Read Only on the Logs tab in Manage Roles.
+---
+
+# Grafana on a Logs stack
+
+An Account Owner or Account Administrator sets these on the team. They apply to everyone on that team. A Team Leader cannot change them.
+
+On the **Logs** tab, Grafana is separate from the OpenSearch roles.
+
+- **Grafana User (for Log Management)** can open logs and create, edit and delete searches, visualisations and dashboards.
+- **Grafana User - Read Only (for Log Management)** can open dashboards and run queries in **Explore**. They cannot save dashboards, edit alerts or change data sources.
+
+The same tab also has **Logs Editor**, **Logs Administrator** and the [OpenSearch roles](/account-administration/account-access-users-teams/roles-access/opensearch-roles).
+
+![Grafana User and Grafana User - Read Only for Log Management, on the Logs tab](@/images/help/account-access/grafana-user-role.png)
+
+If someone has both roles on the same stack, they keep full edit access.
+
+[Give a team read-only access](/account-administration/account-access-users-teams/roles-access/grafana-user-read-only-access).
+
+Metrics uses [different Grafana role names](/account-administration/account-access-users-teams/roles-access/metrics-roles). APM uses [Jaeger](/account-administration/account-access-users-teams/roles-access/apm-roles).

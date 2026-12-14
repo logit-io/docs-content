@@ -25,7 +25,7 @@ Your credentials authenticate as the stack's programmatic API user, not as an in
 
 | Area | Typical behaviour | Alternative |
 | --- | --- | --- |
-| **Security plugin admin** | Creating users, roles, or role mappings via `/_plugins/_security` or legacy `/_security` APIs is not supported for customers | Manage access via [Logit.io account roles](/account-administration/account-access-users-teams/roles-access/managing-opensearch-grafana-security-roles) and OpenSearch Dashboards |
+| **Security plugin admin** | Creating users, roles, or role mappings via `/_plugins/_security` or legacy `/_security` APIs is not supported for customers | Manage access via [OpenSearch roles](/account-administration/account-access-users-teams/roles-access/opensearch-roles) and OpenSearch Dashboards |
 | **Cluster topology** | Adding/removing nodes, voting configuration, cluster routing | Managed by Logit.io — contact support |
 | **Persistent cluster settings** | Some `/_cluster/settings` changes may be rejected or overridden | Use supported stack settings in the dashboard; contact support for tuning requests |
 | **Snapshots and restores** | Repository registration and snapshot lifecycle are platform-managed | Data retention is governed by your [stack plan](/log-management/overview); contact support for recovery scenarios |
@@ -51,7 +51,7 @@ On the 14-day free trial, Business and Custom plans you can enable additional pu
 
 | Endpoint | Behaviour |
 | --- | --- |
-| **`{stack-id}-es-user.logit.io`** | Basic auth for humans and service accounts. Permissions match [Teams OpenSearch roles](/account-administration/account-access-users-teams/roles-access/managing-opensearch-grafana-security-roles). Does **not** expose security-plugin admin APIs for creating roles via `/_plugins/_security`. See [OpenSearch API (user credentials)](/opensearch-api/user-credentials). |
+| **`{stack-id}-es-user.logit.io`** | Basic auth for humans and service accounts. Permissions match [OpenSearch roles](/account-administration/account-access-users-teams/roles-access/opensearch-roles). Does **not** expose security-plugin admin APIs for creating roles via `/_plugins/_security`. See [OpenSearch API (user credentials)](/opensearch-api/user-credentials). |
 | **`{stack-id}-mcp.logit.io`** | Hosted read-only OpenSearch MCP for any MCP-compatible AI client. Only OpenSearch stacks and Logs stacks running an OpenSearch version are supported. Dedicated MCP credentials; write tools are not available. See [Hosted MCP quickstart](/opensearch-api/hosted-mcp). |
 
 Stack API key access on `{stack-id}-es.logit.io` remains unchanged and still **bypasses** dashboard user role restrictions (full programmatic access to the stack's data).

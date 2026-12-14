@@ -1,0 +1,41 @@
+{
+  "-- teams": {
+    "type": "separator",
+    "title": "Teams"
+  },
+  "viewing-managing-teams-user-permissions": "Manage teams",
+  "everyone": "Everyone",
+  "-- logs": {
+    "type": "separator",
+    "title": "Logs"
+  },
+  "opensearch-roles": "OpenSearch roles",
+  "opensearch-read-only-dashboard-only-access": "Dashboards access",
+  "specific-index-access-opensearch": "Index-level access",
+  "opensearch-custom-role": "Custom roles",
+  "grafana-roles": "Grafana",
+  "-- metrics": {
+    "type": "separator",
+    "title": "Metrics"
+  },
+  "metrics-roles": "Grafana",
+  "-- apm": {
+    "type": "separator",
+    "title": "APM"
+  },
+  "apm-roles": "Jaeger",
+  "-- account": {
+    "type": "separator",
+    "title": "Account"
+  },
+  "inviting-users-to-your-account": "Invite someone",
+  "view-account-administrators": "Account administrators",
+  "change-user-authentication-type": "Sign-in method",
+  "transferring-your-account": "Transfer ownership",
+  "grafana-user-read-only-access": {
+    "display": "hidden"
+  },
+  "managing-opensearch-grafana-security-roles": {
+    "display": "hidden"
+  }
+}

@@ -1,93 +1,20 @@
 ---
-title: Managing OpenSearch & Grafana Security Roles
-metaTitle: Learn How to Manage OpenSearch & Grafana Security Roles
-description: Learn how to manage and secure read-only, dashboard-only and index-level permissions using OpenSearch Security on your Logit.io Stacks
+title: OpenSearch roles and Grafana roles
+metaTitle: OpenSearch roles and Grafana roles
+description: OpenSearch roles and Grafana roles are documented on separate pages.
 ---
 
-# Managing OpenSearch & Grafana Security Roles
+# OpenSearch roles and Grafana roles
 
-### OpenSearch Roles Introduction
+- [OpenSearch roles](/account-administration/account-access-users-teams/roles-access/opensearch-roles)
+- [Grafana on a Logs stack](/account-administration/account-access-users-teams/roles-access/grafana-roles)
+- [Grafana on a Metrics stack](/account-administration/account-access-users-teams/roles-access/metrics-roles)
+- [Jaeger on an APM stack](/account-administration/account-access-users-teams/roles-access/apm-roles)
 
-OpenSearch Security Roles gives you more granular control of user access to your Stacks. Roles allow you to specify cluster permissions, index permissions, document and field-level security. By mapping users to roles, users gain access based on those permissions.
+## Which OpenSearch role applies
 
-<Callout type="info">
-  OpenSearch security roles requires a Logit.io Stack running Opendistro 1.13 onwards.
-</Callout>
+See [which OpenSearch role applies](/account-administration/account-access-users-teams/roles-access/opensearch-roles#which-opensearch-role-applies).
 
-![Team Settings](@/images/help/account-access/team-settings.png)
+## Grafana User Role
 
-By default all Logit.io Teams come with the roles shown below for common scenarios, to modify the roles for a team choose Account Settings > Team Settings from your dashboard. You can add a new team or edit an existing team to modify the roles.
-
-![OpenSearch Stack Roles](@/images/help/account-access/opensearch-stack-roles.png)
-
-When you add or update a team the roles are automatically synchronised to OpenSearch Security for you, removing the need for the manual mapping of users to roles in OpenSearch. You can read more details below about what permissions each predefined role grants to members of that team.
-
-<Callout type="info">
-When **[OpenSearch API (user credentials)](/opensearch-api/user-credentials)** is enabled on a stack (Business / Custom), these Teams OpenSearch roles also apply to requests on `{stack-id}-es-user.logit.io`. Stack API key access on `{stack-id}-es.logit.io` is unchanged and is not limited by Teams roles.
-</Callout>
-
-### Stack Administrator
-
-OpenSearch Role name: stack_admin
-
-This role is assigned by default to all Logit.io Account Owners and allows them to manage all aspects of OpenSearch Security including users, roles, mappings and index level security in OpenSearch.
-
-### Stack Editor
-
-OpenSearch Role name: stack_user
-
-Users assigned to this role can manage all aspects of existing stacks.
-
-### OpenSearch User
-
-OpenSearch Role name: stack_user
-
-Users assigned to this role have access to all aspects of the OpenSearch UI. Users with this role can make changes to visualisations, dashboards, and other OpenSearch objects.
-
-### OpenSearch User Read Only
-
-OpenSearch Role name: stack_user_ro
-
-Users assigned this role have Read-Only access to all aspects of the OpenSearch UI.
-
-Users with this role cannot make any changes to visualisations, dashboards, and other OpenSearch objects.
-
-<Callout type="info">
-  In order to add someone to the stack_user_ro role you would need to remove them from the `stack_user` role.
-</Callout>
-
-[Learn how to give a user Read Only OpenSearch access](/account-administration/account-access-users-teams/roles-access/opensearch-read-only-dashboard-only-access)
-
-### OpenSearch User Dashboard Only
-
-OpenSearch Role name: stack_dashboard_only
-
-Users assigned to this role can view all Dashboards as Read Only. Users with this role cannot make any changes to visualisations, dashboards, and other OpenSearch objects.
-
-[Learn how to give a user Dashboard Only OpenSearch access](/account-administration/account-access-users-teams/roles-access/opensearch-read-only-dashboard-only-access)
-
-### Grafana User Role
-
-Grafana users can access data using Grafana and create, edit, and delete searches, visualisations, and dashboards.
-
-Assign **Grafana User** when team members need full edit access in Grafana on an Infrastructure Metrics stack, or **Grafana User (for Log Management)** when they need full edit access on a Logs stack that has Grafana enabled.
-
-![Grafana User Role](@/images/help/account-access/grafana-user-role.png)
-
-### Grafana User - Read Only
-
-**Grafana User - Read Only** (Metrics) and **Grafana User - Read Only (for Log Management)** give team members view access to Grafana without edit rights.
-
-Users with these roles can open dashboards and run queries in Explore. They cannot save dashboards, edit alerts, or change data sources.
-
-Assign either the full Grafana User role or the Read Only role for a stack, not both. If both are selected, the user keeps full edit access.
-
-[Learn how to give a user Grafana Read Only access](/account-administration/account-access-users-teams/roles-access/grafana-user-read-only-access)
-
-### OpenSearch Custom Role
-
-Users assigned to this role can view the OpenSearch instance but permissions are based on any custom roles defined in the Security Roles section of OpenSearch. Use this role if you want to give the members access to specific custom roles that you have defined directly in OpenSearch e.g. granting them specific index level permissions.
-
-[Learn how to use the OpenSearch Custom Role to manage granular access to your Stack](/account-administration/account-access-users-teams/roles-access/opensearch-custom-role)
-
-![OpenSearch Custom Role](@/images/help/account-access/opensearch-custom-roles.png)
+See [Grafana on a Logs stack](/account-administration/account-access-users-teams/roles-access/grafana-roles), [Grafana on a Metrics stack](/account-administration/account-access-users-teams/roles-access/metrics-roles) and [Jaeger on an APM stack](/account-administration/account-access-users-teams/roles-access/apm-roles).

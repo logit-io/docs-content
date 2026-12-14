@@ -1,38 +1,30 @@
 ---
-title: OpenSearch Read Only or Dashboard Only Access
+title: Dashboards access
 metaTitle: Learn How to Grant OpenSearch Read Only or Dashboard Only Access
-description: Read Logit.io’s help article to learn how to grant Read Only or Dashboard Only User access to OpenSearch
+description: Let a team view logs without changing dashboards, or limit the team to viewing dashboards only.
 ---
 
-# How to give a user OpenSearch Read Only or Dashboard Only access to a Stack
+# Give a team read-only or dashboards-only access to OpenSearch
 
-To grant OpenSearch User Read Only or OpenSearch User Dashboard Only access to a 
-Stack you first need to create a team and configure the required role. Based on 
-your permissions you can view your teams via `Account Settings > Teams`. 
-From here you can view existing teams and add new teams to your account.
+1. Open **Manage Teams**, choose **Create Team** and name the team `OpenSearch Read Only` or `Dashboards Only`.
+2. Under **Stack Roles**, choose **Manage Roles** for the stack.
+3. Tick one role.
+   - **OpenSearch Dashboards/Kibana User - Read Only** lets people view logs, searches, visualisations and dashboards without changing them.
+   - **OpenSearch Dashboards/Kibana User - Dashboards Only** lets people view dashboards only.
+4. Under **Team Members and Access Permissions**, tick **Member** for each person who needs access, including any Team Leaders who need to sign in.
+5. Choose **Apply Changes**.
 
-![Team Settings](@/images/help/account-access/team-settings.png)
+An Account Owner or Account Administrator does this. A Team Leader cannot change the team's roles. [How to hand membership to someone else](/account-administration/account-access-users-teams/roles-access/viewing-managing-teams-user-permissions#let-someone-else-manage-who-is-on-a-team).
 
-### Adding a Read-Only or Dashboard-Only Team
+The read-only options are on the **Logs** tab, under **OpenSearch Dashboards/Kibana User**. Leave that role, **Logs Editor** and **Logs Administrator** unticked.
 
-All Logit.io accounts have a number of predefined teams that you can use to manage 
-common scenarios, in this case, we want to add a new team, so choose 'Create a new team'. 
-Give the team a suitable name e.g. OpenSearch Read Only or Dashboard Only team.
+![OpenSearch Dashboards/Kibana User - Read Only and Dashboards Only on the Logs tab](@/images/help/account-access/opensearch-stack-roles.png)
 
-Under the Stack Only Permission Roles section choose Manage Roles for the required 
-Stack and check either OpenSearch User Read Only or OpenSearch User Dashboard 
-Only depending on your requirements. At the bottom of the screen choose the Team 
-members that need to be added to the team and choose Apply Changes once happy.
+## Check for wider access
 
-**Tip!:** It's worth noting that if you configure a team to have multiple roles the 
-team will always be granted the role with the least permissions in OpenSearch security roles.
+If someone can still edit a dashboard, check their other teams on the same stack. Adding a read-only role does not remove existing edit access. See [which OpenSearch role takes precedence](/account-administration/account-access-users-teams/roles-access/opensearch-roles#which-opensearch-role-applies).
 
-![Stack Only Permissions](@/images/help/account-access/stack-only-permissions.png)
+In OpenSearch Dashboards, open **Security** and choose **Roles**. Look for `stack_user_ro` for read-only access or `stack_dashboard_only` for dashboards-only access. Check the person's ID under **Internal users**.
 
-![OpenSearch Stack Roles](@/images/help/account-access/opensearch-stack-roles.png)
+![Read-only and dashboards-only roles in OpenSearch Security](@/images/help/account-access/roles(1).png)
 
-When you choose to add or update a team, the users in the team are automatically 
-synchronised and mapped to the relevant OpenSearch Security Roles. You can view the 
-OpenSearch security Roles by launching OpenSearch dashboards and choosing `Security > Roles`.
-
-![Roles](@/images/help/account-access/roles(1).png)
