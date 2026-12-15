@@ -88,6 +88,18 @@ Read all the rows that apply to you. The first three assume the team has no acco
 
 An Account Administrator can open **Owners**, but only an Account Owner can change who belongs to it.
 
+## Account Owner and Account Administrator
+
+**Account Owner** can do everything, including open logs and stack settings on every stack, and can close the account. **Account Administrator** can do everything except close the account. They can also open logs and stack settings on every stack.
+
+That access comes from the account role. No stack role needs to be ticked on the Logs, Metrics or APM tabs. An Account Owner who is also on `Support`, with no stack role ticked there, can still open the logs and the stack settings.
+
+**Billing Administrator** can manage payment details, subscriptions and invoices. That role does not open logs or stack settings.
+
+**Owners** has the Account Owner role built in. That team has no stack role checkboxes. Only an Account Owner can change who belongs to it.
+
+OpenSearch Dashboards still only includes people with **Member** ticked on a team that has an OpenSearch role.
+
 ## Specify levels of access for a team member
 
 1. Open **Manage Teams** and choose the team.
