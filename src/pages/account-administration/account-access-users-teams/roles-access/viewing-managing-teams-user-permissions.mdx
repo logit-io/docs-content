@@ -87,6 +87,8 @@ These rows are team membership. They assume the team has no account role.
 
 **Owners** and **Administrators** are super users. They can open every stack. Stack roles on other teams do not limit them. Restricting another team to certain stacks has no effect on these two.
 
+Ticking **Account Administrator** on any team gives that team the same access to every stack. A **Member** of that team signs in to OpenSearch Dashboards on every Logs stack as **Logs Administrator**. Closing the account and changing who belongs to **Owners** stay on the **Owners** team.
+
 ### Owners
 
 Account Roles: Account Owner, Account Administrator, Billing Administrator.
@@ -107,7 +109,7 @@ A **Member** signs in to OpenSearch Dashboards on every Logs stack, with the sam
 
 Account Roles: Billing Administrator.
 
-Not a super user. Payment details, subscriptions and invoices only. No stacks, and no sign-in to OpenSearch Dashboards.
+Not a super user. A **Member** can manage payment details, subscriptions and invoices, and can extend an eligible trial. No stacks, and no sign-in to OpenSearch Dashboards.
 
 ## Specify levels of access for a team member
 
@@ -123,7 +125,7 @@ The Account Owner and anyone on a team with **Account Administrator** can open e
 
 1. In **Manage Teams**, open the team.
 2. Choose which roles to change.
-   - For account access, tick or untick **Account Administrator** or **Billing Administrator**. **Billing Administrator** opens **Account Settings** for payments and invoices without granting permission to change roles.
+   - For account access, tick or untick **Account Administrator** or **Billing Administrator**. **Billing Administrator** opens **Account Settings** for payments, subscriptions and invoices, and can extend an eligible trial, without granting permission to change roles.
    - For stack access, go to **Stack Roles** and choose **Manage Roles** for the stack. Tick or untick the [OpenSearch](/account-administration/account-access-users-teams/roles-access/opensearch-roles), [Grafana on a Logs stack](/account-administration/account-access-users-teams/roles-access/grafana-roles), [Grafana on a Metrics stack](/account-administration/account-access-users-teams/roles-access/metrics-roles) or [Jaeger](/account-administration/account-access-users-teams/roles-access/apm-roles) roles the team needs.
 3. Choose **Apply Changes**.
 
