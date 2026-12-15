@@ -85,21 +85,27 @@ These rows are team membership. They assume the team has no account role.
 
 ## Account level permissions
 
-These roles apply to the whole account. They are not the stack roles on the Logs, Metrics and APM tabs.
+On **Manage Teams**, these are the **Account Roles** on three teams. They are not the stack roles on the Logs, Metrics and APM tabs.
 
-### Account Owner
+### Owners
 
-Can do everything on the account. Can open logs and stack settings in the dashboard on every stack, with no stack role ticked. Can close the account. Can change who belongs to **Owners**.
+Account Roles: Account Owner, Account Administrator, Billing Administrator.
 
-### Account Administrator
+A member of **Owners** can do everything on the account. They can open logs and stack settings in the dashboard on every stack, with no stack role ticked. They can close the account. They can change who belongs to **Owners**.
 
-Can manage the account. Can open logs and stack settings in the dashboard on every stack, with no stack role ticked. Cannot close the account. Cannot change who belongs to **Owners**.
+### Administrators
 
-### Billing Administrator
+Account Roles: Account Administrator, Billing Administrator.
 
-Can manage payment details, subscriptions and invoices. Does not open logs or stack settings.
+A member of **Administrators** can manage the account, including payment details, subscriptions and invoices. They can open logs and stack settings in the dashboard on every stack, with no stack role ticked. They cannot close the account. They cannot change who belongs to **Owners**.
 
-Signing in to OpenSearch Dashboards is separate from these roles. The person still needs **Member** on a team that has an OpenSearch role.
+### Billing
+
+Account Roles: Billing Administrator.
+
+A member of **Billing** can manage payment details, subscriptions and invoices. They cannot open logs or stack settings.
+
+Signing in to OpenSearch Dashboards is separate from these teams. The person still needs **Member** on a team that has an OpenSearch role.
 
 ## Specify levels of access for a team member
 
